@@ -744,7 +744,7 @@ function bindMemoTooltipEvents(containerEl) {
 }
 
 // ============================================================================
-// 4. 주/부 담당자 선택 UI 생성 헬퍼 함수
+// 4. 주/부 담당자 선택 UI 생성 헬퍼 함수 (중복 렌더링 방지 개선)
 // ============================================================================
 async function buildManagerSelectionUI(containerEl, currentManagersArr, checkboxClassName, primarySelectId) {
     containerEl.innerHTML = '<div class="text-xs text-gray-400 p-2 text-center font-bold"><i class="fa-solid fa-spinner animate-spin mr-1"></i> 멤버 목록 불러오는 중...</div>';
@@ -753,6 +753,18 @@ async function buildManagerSelectionUI(containerEl, currentManagersArr, checkbox
         
         const primary = (currentManagersArr && currentManagersArr.length > 0) ? currentManagersArr[0] : '';
         const subs = (currentManagersArr && currentManagersArr.length > 1) ? currentManagersArr.slice(1) : [];
+        
+        // ★ Firestore 데이터 상에 동일한 이메일을 가진 계정이 여러 개 존재할 경우, UI 노출을 1개로 제한하는 Map 필터링 처리
+        const uniqueUsersMap = new Map();
+        usersSnap.forEach(uDoc => {
+            const u = uDoc.data();
+            const key = u.email ? u.email : u.name;
+            if (key && !uniqueUsersMap.has(key)) {
+                uniqueUsersMap.set(key, u);
+            }
+        });
+        
+        const uniqueUsersList = Array.from(uniqueUsersMap.values());
         
         let selectHtml = `
             <div class="mb-3">
@@ -770,8 +782,7 @@ async function buildManagerSelectionUI(containerEl, currentManagersArr, checkbox
                 <div class="flex flex-col gap-1 max-h-32 overflow-y-auto p-1.5 bg-white border border-gray-200 rounded-lg shadow-inner">
         `;
         
-        usersSnap.forEach(uDoc => {
-            const u = uDoc.data();
+        uniqueUsersList.forEach(u => {
             const isPrimary = u.name === primary ? 'selected' : '';
             selectHtml += `<option value="${u.name}" ${isPrimary}>${u.name}</option>`;
             

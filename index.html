@@ -45,6 +45,105 @@
     
     <!-- 외부 CSS 연결 -->
     <link rel="stylesheet" href="style.css?v=1.2.5">
+
+    <!-- ★ [추가] 예산 통합 관리: 기간마감 / 충전완료 / 수동마감 투명 오버레이 및 마감 버튼 스타일 -->
+    <style id="budget-close-overlay-styles">
+        /* 기본 마감 상태(기간마감 / 수동마감): 고객 전체 행 투명 슬레이트 오버레이 */
+        #budgetTable tr.budget-row-closed td {
+            background-color: rgba(100, 116, 139, 0.18) !important;
+            transition: background-color 0.35s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.35s ease;
+        }
+        #budgetTable tr.budget-row-closed td:first-child {
+            box-shadow: inset 4px 0 0 #64748b;
+        }
+
+        /* 예산 100% 충전 완료 상태: 고객 전체 행 투명 로즈 오버레이 */
+        #budgetTable tr.budget-row-closed.budget-closed-full td {
+            background-color: rgba(239, 68, 68, 0.11) !important;
+        }
+        #budgetTable tr.budget-row-closed.budget-closed-full td:first-child {
+            box-shadow: inset 4px 0 0 #ef4444;
+        }
+
+        /* 오버레이된 행 내부 콘텐츠 가독성 구분 (버튼 셀 제외) */
+        #budgetTable tr.budget-row-closed td:not(.budget-action-cell) {
+            color: rgba(30, 41, 59, 0.72);
+        }
+        #budgetTable tr.budget-row-closed:hover td {
+            filter: brightness(0.97);
+        }
+
+        /* 마감 상태 배지 */
+        .budget-status-badges {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 4px;
+        }
+        .budget-status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 1px 6px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 800;
+            line-height: 1.4;
+            white-space: nowrap;
+        }
+        .budget-badge-expired {
+            background-color: rgba(71, 85, 105, 0.2);
+            color: #334155;
+        }
+        .budget-badge-budget {
+            background-color: rgba(239, 68, 68, 0.18);
+            color: #b91c1c;
+        }
+        .budget-badge-manual {
+            background-color: rgba(15, 23, 42, 0.16);
+            color: #0f172a;
+        }
+
+        /* 수정 + 마감 버튼 정렬 및 스타일 */
+        .budget-action-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
+        .budget-manual-close-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.25;
+            white-space: nowrap;
+            cursor: pointer;
+            border: 1px solid #475569;
+            background-color: #475569;
+            color: #ffffff;
+            transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .budget-manual-close-btn:hover {
+            background-color: #334155;
+            border-color: #334155;
+            transform: translateY(-1px);
+        }
+        .budget-manual-close-btn.is-manual-closed {
+            background-color: #ffffff;
+            color: #475569;
+            border: 1px solid #94a3b8;
+        }
+        .budget-manual-close-btn.is-manual-closed:hover {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            border-color: #475569;
+        }
+    </style>
 </head>
 <body class="bg-grid-pattern text-gray-800 font-sans min-h-screen relative flex flex-col justify-between overflow-x-hidden">
 
@@ -333,7 +432,14 @@
                     <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm"><span class="text-xs font-bold text-gray-400 uppercase">전체 총 충전대기</span><div id="kpiRemainingBudget" class="text-xl md:text-2xl font-black text-hermes mt-1">0원</div></div>
                 </div>
                 <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
-                    <div class="p-4 md:p-5 border-b border-gray-100 bg-white"><h3 class="font-bold text-sm md:text-base text-gray-800"><i class="fa-solid fa-list text-hermes mr-2"></i> 클라이언트별 예산 현황 리스트</h3></div>
+                    <div class="p-4 md:p-5 border-b border-gray-100 bg-white flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="font-bold text-sm md:text-base text-gray-800"><i class="fa-solid fa-list text-hermes mr-2"></i> 클라이언트별 예산 현황 리스트</h3>
+                        <!-- ★ [추가] 마감 상태 색상 구분 범례 -->
+                        <div class="flex items-center gap-3 text-[11px] font-bold text-gray-500">
+                            <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-sm" style="background: rgba(100, 116, 139, 0.28); border-left: 2px solid #64748b;"></span>기간/수동 마감</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-sm" style="background: rgba(239, 68, 68, 0.18); border-left: 2px solid #ef4444;"></span>예산 충전완료</span>
+                        </div>
+                    </div>
                     <div class="w-full overflow-x-auto">
                         <table class="w-full text-left border-collapse min-w-[850px]">
                             <thead>
@@ -346,7 +452,8 @@
                                     <th class="p-3 md:p-4 font-bold text-blue-600">계약 기간/마감일</th>
                                     <th class="p-3 md:p-4 font-bold">소진율(%)</th>
                                     <th class="p-3 md:p-4 font-bold min-w-[200px] text-yellow-700">기타(메모)</th>
-                                    <th class="p-3 md:p-4 font-bold text-center">예산 수정</th>
+                                    <!-- ★ [추가] 마감 버튼 컬럼 반영 -->
+                                    <th class="p-3 md:p-4 font-bold text-center whitespace-nowrap">예산 수정 / 마감</th>
                                 </tr>
                             </thead>
                             <tbody id="budgetTable" class="text-sm divide-y divide-gray-100"></tbody>
@@ -1000,5 +1107,201 @@
 
     <!-- 스크립트 모듈 연결 -->
     <script type="module" src="./js/app.js"></script>
+
+    <!-- ★ [추가] 예산 통합 관리(#budgetTable) 자동 마감 감지 오버레이 & 우측 수동 마감 버튼 모듈 -->
+    <script>
+        (function initBudgetRowOverlayModule() {
+            const MANUAL_CLOSE_STORAGE_KEY = 'adplanters_budget_manual_closed_v1';
+            let isApplyingOverlay = false;
+
+            function getManualClosedMap() {
+                try {
+                    return JSON.parse(localStorage.getItem(MANUAL_CLOSE_STORAGE_KEY) || '{}');
+                } catch (e) {
+                    return {};
+                }
+            }
+
+            function saveManualClosedMap(map) {
+                try {
+                    localStorage.setItem(MANUAL_CLOSE_STORAGE_KEY, JSON.stringify(map));
+                } catch (e) {
+                    console.warn('수동 마감 상태 저장 실패:', e);
+                }
+            }
+
+            function parseAmount(text) {
+                if (!text) return 0;
+                const cleaned = String(text).replace(/[^0-9-]/g, '');
+                return cleaned ? parseInt(cleaned, 10) : 0;
+            }
+
+            function parseRate(text) {
+                if (!text) return 0;
+                const match = String(text).match(/(\d+(?:\.\d+)?)\s*%/);
+                return match ? parseFloat(match[1]) : 0;
+            }
+
+            // YYYY. MM. DD / YY. MM. DD / 공백 누락(2026. 12.31) 등 계약 마감일 통합 파싱
+            function parseContractEndDate(periodText) {
+                if (!periodText) return null;
+                const trimmed = String(periodText).trim();
+                if (!trimmed || trimmed === '-') return null;
+
+                const parts = trimmed.split('~');
+                const endPart = (parts.length > 1 ? parts[1] : parts[0]).trim();
+                const match = endPart.match(/(\d{2,4})\s*[.\-/]\s*(\d{1,2})\s*[.\-/]\s*(\d{1,2})/);
+                if (!match) return null;
+
+                let year = parseInt(match[1], 10);
+                if (year < 100) year += 2000;
+                const month = parseInt(match[2], 10) - 1;
+                const day = parseInt(match[3], 10);
+
+                // 마감일 당일 23:59:59까지 유효, 익일부터 기간 마감 처리
+                return new Date(year, month, day, 23, 59, 59, 999);
+            }
+
+            function extractClientKey(tr, firstTd) {
+                if (tr.dataset.budgetClientKey) return tr.dataset.budgetClientKey;
+
+                const clone = firstTd.cloneNode(true);
+                const oldBadges = clone.querySelector('.budget-status-badges');
+                if (oldBadges) oldBadges.remove();
+
+                const key = (tr.dataset.id || clone.textContent || '').trim().replace(/\s+/g, ' ');
+                if (key) tr.dataset.budgetClientKey = key;
+                return key;
+            }
+
+            function decorateBudgetRow(tr, manualMap) {
+                const tds = tr.querySelectorAll('td');
+                if (tds.length < 9) return;
+
+                const clientTd = tds[0];
+                const baseBudget = parseAmount(tds[1].textContent);
+                const accBudget = parseAmount(tds[2].textContent);
+                const pendingAmount = parseAmount(tds[4].textContent);
+                const periodText = tds[5].textContent;
+                const rateValue = parseRate(tds[6].textContent);
+                const actionTd = tds[8];
+
+                const clientKey = extractClientKey(tr, clientTd);
+                if (!clientKey) return;
+
+                const totalTarget = baseBudget + accBudget;
+                const endDate = parseContractEndDate(periodText);
+                const now = new Date();
+
+                const isPeriodExpired = Boolean(endDate && now > endDate);
+                const isBudgetCompleted = totalTarget > 0 && (pendingAmount <= 0 || rateValue >= 100);
+                const isManualClosed = Boolean(manualMap[clientKey]);
+                const isClosed = isPeriodExpired || isBudgetCompleted || isManualClosed;
+
+                // 1. 행 전체 투명 오버레이 클래스 적용
+                tr.classList.toggle('budget-row-closed', isClosed);
+                tr.classList.toggle('budget-closed-full', isBudgetCompleted && !isManualClosed);
+                actionTd.classList.add('budget-action-cell');
+
+                // 2. 클라이언트명 하단 상태 배지 갱신
+                let badgeBox = clientTd.querySelector('.budget-status-badges');
+                if (isClosed) {
+                    if (!badgeBox) {
+                        badgeBox = document.createElement('div');
+                        badgeBox.className = 'budget-status-badges';
+                        clientTd.appendChild(badgeBox);
+                    }
+                    const badgesHtml = [];
+                    if (isPeriodExpired) badgesHtml.push('<span class="budget-status-badge budget-badge-expired">기간마감</span>');
+                    if (isBudgetCompleted) badgesHtml.push('<span class="budget-status-badge budget-badge-budget">충전완료</span>');
+                    if (isManualClosed) badgesHtml.push('<span class="budget-status-badge budget-badge-manual">수동마감</span>');
+                    badgeBox.innerHTML = badgesHtml.join('');
+                } else if (badgeBox) {
+                    badgeBox.remove();
+                }
+
+                // 3. 기존 수정 버튼 옆에 [마감 / 마감해제] 버튼 배치
+                let wrap = actionTd.querySelector('.budget-action-wrap');
+                if (!wrap) {
+                    wrap = document.createElement('div');
+                    wrap.className = 'budget-action-wrap';
+                    while (actionTd.firstChild) {
+                        wrap.appendChild(actionTd.firstChild);
+                    }
+                    actionTd.appendChild(wrap);
+                }
+
+                let closeBtn = wrap.querySelector('.budget-manual-close-btn');
+                if (!closeBtn) {
+                    closeBtn = document.createElement('button');
+                    closeBtn.type = 'button';
+                    closeBtn.className = 'budget-manual-close-btn';
+                    closeBtn.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+
+                        const latestMap = getManualClosedMap();
+                        const nextClosed = !latestMap[clientKey];
+                        const confirmMessage = nextClosed
+                            ? '[' + clientKey + '] 클라이언트를 마감 처리하시겠습니까?'
+                            : '[' + clientKey + '] 클라이언트의 수동 마감을 해제하시겠습니까?';
+
+                        if (!window.confirm(confirmMessage)) return;
+
+                        if (nextClosed) {
+                            latestMap[clientKey] = true;
+                        } else {
+                            delete latestMap[clientKey];
+                        }
+                        saveManualClosedMap(latestMap);
+                        applyAllBudgetRows();
+                    });
+                    wrap.appendChild(closeBtn);
+                }
+
+                closeBtn.classList.toggle('is-manual-closed', isManualClosed);
+                closeBtn.innerHTML = isManualClosed
+                    ? '<i class="fa-solid fa-rotate-left"></i> 마감해제'
+                    : '<i class="fa-solid fa-lock"></i> 마감';
+                closeBtn.title = isManualClosed ? '수동 마감 해제' : '해당 클라이언트 수동 마감 처리';
+            }
+
+            function applyAllBudgetRows() {
+                const tbody = document.getElementById('budgetTable');
+                if (!tbody || isApplyingOverlay) return;
+
+                isApplyingOverlay = true;
+                try {
+                    const manualMap = getManualClosedMap();
+                    const rows = tbody.querySelectorAll('tr');
+                    rows.forEach(function (tr) {
+                        decorateBudgetRow(tr, manualMap);
+                    });
+                } finally {
+                    isApplyingOverlay = false;
+                }
+            }
+
+            function startObserver() {
+                const tbody = document.getElementById('budgetTable');
+                if (!tbody) return;
+
+                const observer = new MutationObserver(function () {
+                    if (!isApplyingOverlay) {
+                        applyAllBudgetRows();
+                    }
+                });
+
+                observer.observe(tbody, { childList: true, subtree: false });
+                applyAllBudgetRows();
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', startObserver);
+            } else {
+                startObserver();
+            }
+        })();
+    </script>
 </body>
 </html>

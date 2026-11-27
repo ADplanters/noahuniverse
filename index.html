@@ -48,6 +48,14 @@
 
     <!-- ★ [추가] 예산 통합 관리: 기간마감 / 충전완료 / 수동마감 투명 오버레이 및 마감 버튼 스타일 -->
     <style id="budget-close-overlay-styles">
+        /* 첫 번째 컬럼(클라이언트명) 텍스트·배지 오버랩(겹침) 방지 */
+        #budgetTable td:first-child {
+            min-width: 175px;
+            white-space: normal !important;
+            word-break: keep-all;
+            vertical-align: middle;
+        }
+
         /* 기본 마감 상태(기간마감 / 수동마감): 고객 전체 행 투명 슬레이트 오버레이 */
         #budgetTable tr.budget-row-closed td {
             background-color: rgba(100, 116, 139, 0.18) !important;
@@ -73,12 +81,14 @@
             filter: brightness(0.97);
         }
 
-        /* 마감 상태 배지 */
+        /* 마감 상태 배지: 상호명 우측이 아닌 아래 줄로 깔끔하게 배치하여 다음 칸 침범 방지 */
         .budget-status-badges {
-            display: inline-flex;
+            display: flex;
             flex-wrap: wrap;
+            align-items: center;
             gap: 4px;
-            margin-top: 4px;
+            margin-top: 5px;
+            width: 100%;
         }
         .budget-status-badge {
             display: inline-flex;

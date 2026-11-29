@@ -155,180 +155,49 @@
         }
     </style>
 
-    <!-- ★ [신규 추가] 최신 알림 팝오버 전용 스타일 (사이드바 잘림 방지 & 반응형 프리미엄 UI) -->
-    <style id="notification-popover-styles">
-        /* 종 아이콘 버튼 강조 및 활성 상태 */
-        #notifBellBtn,
-        #mobileNotifBellBtn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 36px;
-            height: 36px;
-            border-radius: 11px;
-            border: 1px solid transparent;
-            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
-        }
-        #notifBellBtn:hover,
-        #notifBellBtn.is-active,
-        #mobileNotifBellBtn:hover,
-        #mobileNotifBellBtn.is-active {
-            background-color: #fff4ed;
-            border-color: #fed7aa;
-            color: #F37021;
-            box-shadow: 0 6px 14px rgba(243, 112, 33, 0.16);
-            transform: translateY(-1px);
-        }
-
-        /* 두 자릿수 숫자도 깨지지 않는 알림 배지 */
-        .notif-count-badge {
-            min-width: 18px;
-            height: 18px;
-            padding: 0 4px;
-            font-size: 9px;
-            line-height: 1;
-            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.38);
-        }
-
-        /* 사이드바 우측 하단 독립 팝오버 (overflow-hidden 영향 0%) */
-        #notifPopover {
-            position: fixed;
-            left: 268px;
-            bottom: 18px;
-            width: 392px;
-            max-height: min(600px, calc(100vh - 36px));
-            background: rgba(255, 255, 255, 0.98);
-            -webkit-backdrop-filter: blur(16px);
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(226, 232, 240, 0.95);
-            border-radius: 18px;
-            box-shadow: 0 24px 56px -8px rgba(15, 23, 42, 0.2), 0 4px 16px rgba(243, 112, 33, 0.08);
-            z-index: 99990;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-            transform: translateX(-10px) translateY(8px) scale(0.96);
-            transform-origin: bottom left;
-            transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
-        }
-        #notifPopover.is-open {
-            opacity: 1;
-            visibility: visible;
-            pointer-events: auto;
-            transform: translateX(0) translateY(0) scale(1);
-        }
-
-        /* 팝오버 상단 헤더 (은은한 쉬머 포인트) */
-        .notif-popover-header {
-            position: relative;
-            padding: 15px 16px 12px;
-            background: linear-gradient(135deg, #fffaf6 0%, #ffffff 70%);
-            border-bottom: 1px solid #f1f5f9;
-            overflow: hidden;
-            flex-shrink: 0;
-        }
-        .notif-popover-header::after {
-            content: "";
+    <!-- ★ [알림창 전용 최소 스타일] 사이드바 우측으로 잘림 없이 열리는 팝업 위치 및 탭 스타일 -->
+    <style id="notif-dropdown-fix-styles">
+        /* PC: 사이드바 오른쪽 하단으로 펼쳐져 잘림 방지 */
+        #notifDropdown {
             position: absolute;
-            inset: 0;
-            background: linear-gradient(110deg, transparent 25%, rgba(243, 112, 33, 0.07) 45%, transparent 65%);
-            transform: translateX(-100%);
-            animation: notifHeaderShimmer 5.5s ease-in-out infinite;
-            pointer-events: none;
-        }
-        @keyframes notifHeaderShimmer {
-            0%, 55% { transform: translateX(-100%); }
-            100% { transform: translateX(120%); }
+            left: calc(100% + 18px);
+            bottom: -4px;
+            width: 340px;
+            max-width: calc(100vw - 290px);
+            z-index: 9999;
         }
 
-        /* 필터 탭 버튼 */
-        .notif-filter-tab {
-            border: 1px solid #e2e8f0;
-            background: #ffffff;
-            color: #64748b;
+        /* 모바일 드로어 내부에서 종 버튼 클릭 시 화면 안쪽에 표시 */
+        @media (max-width: 767px) {
+            #notifDropdown {
+                left: auto;
+                right: 0;
+                bottom: calc(100% + 10px);
+                width: 244px;
+                max-width: calc(100vw - 32px);
+            }
+        }
+
+        .notif-mini-tab {
+            flex: 1;
+            padding: 7px 8px;
             font-size: 11px;
             font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 9999px;
-            cursor: pointer;
-            transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
-            white-space: nowrap;
-        }
-        .notif-filter-tab:hover {
-            border-color: #fed7aa;
-            color: #F37021;
-        }
-        .notif-filter-tab.active {
-            background: #111827;
-            border-color: #111827;
-            color: #ffffff;
-        }
-
-        /* 알림 목록 카드 */
-        .notif-card {
-            position: relative;
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            padding: 11px 12px;
-            border-radius: 12px;
-            border: 1px solid transparent;
+            color: #6b7280;
             background: #ffffff;
+            border: none;
+            border-bottom: 2px solid transparent;
             cursor: pointer;
-            transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+            transition: all 0.2s ease;
         }
-        .notif-card.is-unread {
+        .notif-mini-tab:hover {
+            color: #F37021;
             background: #fffaf6;
-            border-color: #ffedd5;
         }
-        .notif-card:hover {
-            background: #f8fafc;
-            border-color: #e2e8f0;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-        }
-        .notif-card.is-unread:hover {
-            background: #fff4eb;
-            border-color: #fdba74;
-        }
-        .notif-card-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 9999px;
-            margin-top: 6px;
-            flex-shrink: 0;
-            background: #cbd5e1;
-        }
-        .notif-card.is-unread .notif-card-dot {
-            background: #F37021;
-            box-shadow: 0 0 0 3px rgba(243, 112, 33, 0.16);
-        }
-        .notif-summary-clamp {
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-
-        /* 모바일(768px 미만): 상단 탑바 하단으로 자동 배치 */
-        @media (max-width: 767px) {
-            #notifPopover {
-                left: 12px;
-                right: 12px;
-                top: 62px;
-                bottom: auto;
-                width: auto;
-                max-height: calc(100vh - 82px);
-                transform: translateY(-8px) scale(0.97);
-                transform-origin: top right;
-            }
-            #notifPopover.is-open {
-                transform: translateY(0) scale(1);
-            }
+        .notif-mini-tab.active {
+            color: #F37021;
+            border-bottom-color: #F37021;
+            background: #fffaf6;
         }
     </style>
 </head>
@@ -381,12 +250,31 @@
             <div id="mobileLogoBtn" class="text-lg font-black tracking-tighter cursor-pointer logo-home-btn select-none" title="파트너 통합 보드로 이동">
                 <span class="text-hermes">ADplanters</span><span class="text-gray-300 mx-1">✕</span><span class="text-noah text-xs">NOAH</span>
             </div>
-            <div class="flex items-center gap-2">
-                <!-- ★ [수정] 모바일 알림 종 버튼 (공통 #notifPopover 연동) -->
-                <button type="button" id="mobileNotifBellBtn" class="relative text-gray-500 hover:text-hermes text-lg focus:outline-none cursor-pointer" title="최신 업데이트 알림 보기" aria-expanded="false" aria-controls="notifPopover">
-                    <i class="fa-regular fa-bell"></i>
-                    <span id="mobileNotifBadge" class="notif-count-badge absolute -top-0.5 -right-0.5 flex items-center justify-center rounded-full bg-red-500 font-black text-white hidden z-10 border border-white">0</span>
-                </button>
+            <div class="flex items-center gap-3">
+                <!-- 모바일 전용 알림 종모양 -->
+                <div class="relative">
+                    <button type="button" id="mobileNotifBellBtn" class="relative text-gray-500 hover:text-hermes text-lg focus:outline-none transition cursor-pointer p-1">
+                        <i class="fa-regular fa-bell"></i>
+                        <span id="mobileNotifBadge" class="absolute top-0 right-0 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-red-500 text-[9px] font-black text-white hidden z-10 shadow border border-white">0</span>
+                    </button>
+                    <!-- 모바일 알림 드롭다운 팝업창 -->
+                    <div id="mobileNotifDropdown" class="absolute top-full right-0 mt-3 w-[290px] sm:w-[320px] bg-white rounded-2xl shadow-2xl border border-gray-200 z-50 hidden overflow-hidden transition-all origin-top-right">
+                        <div class="flex justify-between items-center bg-gray-50 border-b border-gray-100 p-3">
+                            <span class="text-xs font-bold text-gray-800"><i class="fa-solid fa-bell text-hermes mr-1"></i> 최근 업무 알림</span>
+                            <button id="mobileCloseNotifBtn" type="button" class="text-gray-400 hover:text-gray-700 p-0.5"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                        <div class="flex border-b border-gray-100 bg-white">
+                            <button type="button" class="notif-mini-tab active" data-scope="mobile" data-tab="mine">내 알림</button>
+                            <button type="button" class="notif-mini-tab" data-scope="mobile" data-tab="latest">최신 등록·수정</button>
+                        </div>
+                        <div id="mobileNotifList" class="max-h-[320px] overflow-y-auto flex flex-col divide-y divide-gray-100 bg-white">
+                            <div class="p-4 text-center text-gray-400 text-xs">최신 알림이 없습니다.</div>
+                        </div>
+                        <div id="mobileNotifLatestList" class="hidden max-h-[320px] overflow-y-auto flex flex-col divide-y divide-gray-100 bg-white">
+                            <div class="p-4 text-center text-gray-400 text-xs">최신 등록 업무가 없습니다.</div>
+                        </div>
+                    </div>
+                </div>
                 <button id="mobileMenuBtn" class="text-gray-700 hover:text-hermes text-xl p-1.5 focus:outline-none rounded-lg hover:bg-gray-100 transition">
                     <i class="fa-solid fa-bars"></i>
                 </button>
@@ -409,8 +297,8 @@
                 <a href="#" data-menu="clients" data-title="클라이언트 관리" class="nav-item flex items-center gap-3 text-gray-600 hover:bg-hermes-light hover:text-hermes px-4 py-3 rounded-lg font-medium transition">
                     <i class="fa-solid fa-address-book w-5"></i> 클라이언트 관리
                 </a>
-                <a href="#" data-menu="inquiries" data-title="업무 / Q&A" class="nav-item flex items-center gap-3 text-gray-600 hover:bg-hermes-light hover:text-hermes px-4 py-3 rounded-lg font-medium transition">
-                    <i class="fa-solid fa-list-check w-5"></i> 업무 / Q&A
+                <a href="#" data-menu="inquiries" data-title="업무 / Q&amp;A" class="nav-item flex items-center gap-3 text-gray-600 hover:bg-hermes-light hover:text-hermes px-4 py-3 rounded-lg font-medium transition">
+                    <i class="fa-solid fa-list-check w-5"></i> 업무 / Q&amp;A
                 </a>
                 <a href="#" data-menu="library" data-title="인사이트 라이브러리" class="nav-item flex items-center gap-3 text-gray-600 hover:bg-hermes-light hover:text-hermes px-4 py-3 rounded-lg font-medium transition">
                     <i class="fa-solid fa-book-open-reader w-5"></i> 인사이트 라이브러리
@@ -425,10 +313,10 @@
                 </div>
             </nav>
 
-            <!-- ★ [수정] 좌측 하단 계정 + 알림 종 버튼 (overflow-hidden 제거 및 팝오버 외부 분리) -->
+            <!-- ★ [수정] overflow-hidden 제거 → 알림 팝업이 잘리지 않고 우측으로 정상 노출 -->
             <div class="p-4 border-t border-gray-100 flex flex-col gap-3">
-                <div class="flex items-center justify-between px-1 relative w-full gap-2">
-                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <div class="flex items-center justify-between overflow-visible px-1 relative w-full">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1 pr-2">
                         <div class="w-9 h-9 rounded-full bg-hermes-light text-hermes flex items-center justify-center text-sm font-bold flex-shrink-0"><i class="fa-solid fa-user-check"></i></div>
                         <div class="min-w-0 flex-1">
                             <p class="text-xs font-bold text-gray-800 truncate" id="currentUserName">사용자</p>
@@ -436,11 +324,33 @@
                             <p class="text-[10px] text-hermes font-bold truncate mt-0.5" id="currentUserRoleName">직책</p>
                         </div>
                     </div>
-                    <!-- PC(사이드바) 알림 종 버튼 -->
-                    <button type="button" id="notifBellBtn" class="relative text-gray-500 hover:text-hermes text-lg focus:outline-none cursor-pointer shrink-0" title="최신 업데이트 알림 보기" aria-expanded="false" aria-controls="notifPopover">
-                        <i class="fa-regular fa-bell"></i>
-                        <span id="notifBadge" class="notif-count-badge absolute -top-0.5 -right-0.5 flex items-center justify-center rounded-full bg-red-500 font-black text-white hidden z-10 border border-white">0</span>
-                    </button>
+                    <!-- PC(사이드바) 알림 종모양 및 드롭다운 -->
+                    <div class="relative shrink-0">
+                        <button type="button" id="notifBellBtn" class="relative text-gray-400 hover:text-hermes text-lg focus:outline-none transition cursor-pointer p-1" title="최근 업무 알림 보기">
+                            <i class="fa-regular fa-bell"></i>
+                            <span id="notifBadge" class="absolute top-0 right-0 flex min-w-[16px] h-4 px-1 items-center justify-center rounded-full bg-red-500 text-[9px] font-black text-white hidden z-10 shadow border border-white">0</span>
+                        </button>
+                        <div id="notifDropdown" class="bg-white rounded-2xl shadow-2xl border border-gray-200 hidden overflow-hidden transition-all origin-bottom-left">
+                            <div class="flex justify-between items-center bg-gray-50 border-b border-gray-100 px-3.5 py-2.5">
+                                <span class="text-xs font-extrabold text-gray-800 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-bell text-hermes"></i> 최근 업무 알림
+                                    <span id="notifHeaderCount" class="text-[10px] font-bold bg-orange-100 text-hermes px-1.5 py-0.5 rounded-full hidden">0건</span>
+                                </span>
+                                <button id="closeNotifBtn" type="button" class="text-gray-400 hover:text-gray-700 p-1 cursor-pointer" title="닫기"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                            <!-- ★ 알림 유형 전환 탭 (내 알림 / 최신 등록·수정) -->
+                            <div class="flex border-b border-gray-100 bg-white">
+                                <button type="button" class="notif-mini-tab active" data-scope="pc" data-tab="mine">내 담당·멘션</button>
+                                <button type="button" class="notif-mini-tab" data-scope="pc" data-tab="latest">최신 등록·수정</button>
+                            </div>
+                            <div id="notifList" class="max-h-[340px] overflow-y-auto flex flex-col divide-y divide-gray-100 bg-white">
+                                <div class="p-4 text-center text-gray-400 text-xs">최신 알림이 없습니다.</div>
+                            </div>
+                            <div id="notifLatestList" class="hidden max-h-[340px] overflow-y-auto flex flex-col divide-y divide-gray-100 bg-white">
+                                <div class="p-4 text-center text-gray-400 text-xs">최신 등록 업무가 없습니다.</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <button id="logoutBtn" class="w-full flex items-center justify-center gap-2 bg-gray-50 hover:bg-red-50 text-gray-600 hover:text-red-500 border border-gray-200 rounded-xl py-2.5 text-xs font-bold transition duration-200 shadow-sm"><i class="fa-solid fa-right-from-bracket"></i> 로그아웃</button>
             </div>
@@ -495,7 +405,7 @@
                 <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden flex-1 w-full min-w-0 mt-2">
                     <div class="p-4 md:p-5 border-b border-gray-100 flex justify-between items-center bg-white flex-wrap gap-3 rounded-t-2xl">
                         <div class="flex items-center gap-3 flex-wrap">
-                            <h2 class="font-bold text-sm md:text-base text-gray-800"><i class="fa-solid fa-table-list text-hermes mr-2"></i> 업무 / Q&A</h2>
+                            <h2 class="font-bold text-sm md:text-base text-gray-800"><i class="fa-solid fa-table-list text-hermes mr-2"></i> 업무 / Q&amp;A</h2>
                             
                             <!-- 검색 대상, 키워드, 상태 필터 제어 영역 -->
                             <div class="flex items-center gap-2 flex-wrap">
@@ -698,42 +608,6 @@
         </main>
     </div>
 
-    <!-- ★ [신규 추가] PC/모바일 공용 최신 알림 팝오버 (사이드바 바깥 최상위 레이어) -->
-    <section id="notifPopover" role="dialog" aria-label="최신 업무 업데이트 알림">
-        <div class="notif-popover-header">
-            <div class="flex items-center justify-between gap-2 mb-2.5 relative z-10">
-                <div class="flex items-center gap-2">
-                    <span class="text-sm font-black text-gray-900 tracking-tight">
-                        <i class="fa-solid fa-bell text-hermes mr-1"></i>최신 업데이트 알림
-                    </span>
-                    <span id="notifUnreadPill" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-hermes-light text-hermes">미확인 0건</span>
-                </div>
-                <div class="flex items-center gap-1">
-                    <button type="button" id="notifMarkAllReadBtn" class="text-[11px] font-bold text-gray-500 hover:text-hermes hover:bg-orange-50 px-2 py-1 rounded-lg transition cursor-pointer">모두 읽음</button>
-                    <button type="button" id="closeNotifBtn" class="text-gray-400 hover:text-gray-800 hover:bg-gray-100 w-7 h-7 rounded-lg flex items-center justify-center transition cursor-pointer" title="알림 창 닫기">
-                        <i class="fa-solid fa-xmark text-sm"></i>
-                    </button>
-                </div>
-            </div>
-            <div class="flex items-center gap-1.5 overflow-x-auto relative z-10" id="notifFilterTabs">
-                <button type="button" class="notif-filter-tab active" data-filter="all">전체</button>
-                <button type="button" class="notif-filter-tab" data-filter="new">신규 등록</button>
-                <button type="button" class="notif-filter-tab" data-filter="update">수정·댓글</button>
-                <button type="button" class="notif-filter-tab" data-filter="mine">내 담당·멘션</button>
-                <button type="button" class="notif-filter-tab" data-filter="unread">안 읽음</button>
-            </div>
-        </div>
-        <div id="notifList" class="flex-1 overflow-y-auto p-2 flex flex-col gap-1 bg-white">
-            <div class="py-10 text-center text-gray-400 text-xs">알림을 불러오는 중입니다...</div>
-        </div>
-        <div class="px-4 py-2.5 border-t border-gray-100 bg-gray-50/80 flex items-center justify-between shrink-0">
-            <span class="text-[10px] text-gray-400 font-medium">클릭 시 읽음 처리 및 해당 업무 바로 열기</span>
-            <button type="button" id="notifGoLogsBtn" class="admin-only-col hidden text-[11px] font-extrabold text-hermes hover:underline cursor-pointer">
-                전체 작업 이력 <i class="fa-solid fa-arrow-right text-[9px] ml-0.5"></i>
-            </button>
-        </div>
-    </section>
-
     <!-- 신규 클라이언트 등록 모달 (인스타그램 계정 ID/PW 필드 통합) -->
     <div id="clientModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl w-full max-w-xl p-5 md:p-6 shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto">
@@ -880,7 +754,7 @@
     <div id="createModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl w-full max-w-lg p-5 md:p-6 shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center mb-5 border-b pb-3">
-                <h3 class="text-base md:text-lg font-bold text-gray-900"><i class="fa-solid fa-pen-to-square text-hermes mr-2"></i> 신규 업무 이슈 / Q&A 등록</h3>
+                <h3 class="text-base md:text-lg font-bold text-gray-900"><i class="fa-solid fa-pen-to-square text-hermes mr-2"></i> 신규 업무 이슈 / Q&amp;A 등록</h3>
                 <button id="closeModalBtn" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
             <form id="taskForm" class="space-y-4">
@@ -905,7 +779,7 @@
                         <label class="block text-xs font-bold text-gray-700 mb-1">분류</label>
                         <select id="inputType" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none">
                             <option value="보고서">보고서</option>
-                            <option value="Q&A">Q&A</option>
+                            <option value="Q&amp;A">Q&amp;A</option>
                             <option value="콘텐츠">콘텐츠</option>
                             <option value="기타">기타</option>
                         </select>
@@ -981,7 +855,7 @@
                         <label class="block text-xs font-bold text-gray-700 mb-1">분류</label>
                         <select id="editTaskType" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-blue-600 outline-none font-bold">
                             <option value="보고서">보고서</option>
-                            <option value="Q&A">Q&A</option>
+                            <option value="Q&amp;A">Q&amp;A</option>
                             <option value="콘텐츠">콘텐츠</option>
                             <option value="기타">기타</option>
                         </select>
@@ -1298,7 +1172,7 @@
         </div>
     </div>
 
-    <!-- 스크립트 모듈 연결 -->
+    <!-- 스크립트 모듈 연결 (원본 js/app.js 100% 그대로 사용) -->
     <script type="module" src="./js/app.js"></script>
 
     <!-- ★ [기존 유지] 예산 통합 관리(#budgetTable) 자동 마감 감지 오버레이 & 우측 수동 마감 버튼 모듈 -->
@@ -1488,6 +1362,223 @@
                 document.addEventListener('DOMContentLoaded', startObserver);
             } else {
                 startObserver();
+            }
+        })();
+    </script>
+
+    <!-- ★ [신규 추가] 알림창(종 아이콘 팝업) 전용 보조 모듈 (원본 app.js 및 기존 데이터 수정 없음) -->
+    <script>
+        (function initNotificationPopupEnhancer() {
+            function escapeText(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function syncBadgeAndMobileList() {
+                const pcBadge = document.getElementById('notifBadge');
+                const mobBadge = document.getElementById('mobileNotifBadge');
+                const headerCount = document.getElementById('notifHeaderCount');
+                const pcList = document.getElementById('notifList');
+                const mobList = document.getElementById('mobileNotifList');
+
+                if (pcBadge && mobBadge) {
+                    mobBadge.textContent = pcBadge.textContent;
+                    mobBadge.classList.toggle('hidden', pcBadge.classList.contains('hidden'));
+                }
+
+                if (pcBadge && headerCount) {
+                    const countText = (pcBadge.textContent || '').trim();
+                    const isHidden = pcBadge.classList.contains('hidden') || !countText || countText === '0';
+                    headerCount.textContent = countText + '건';
+                    headerCount.classList.toggle('hidden', isHidden);
+                }
+
+                if (pcList && mobList) {
+                    mobList.innerHTML = pcList.innerHTML;
+                }
+            }
+
+            function buildLatestSummaryFromDOM() {
+                const pcLatestEl = document.getElementById('notifLatestList');
+                const mobLatestEl = document.getElementById('mobileNotifLatestList');
+                if (!pcLatestEl && !mobLatestEl) return;
+
+                const seen = new Set();
+                const items = [];
+
+                // 1) 게시판 테이블(#boardTable)에서 최신 등록/상태/클라이언트/댓글 요약 수집
+                const boardRows = document.querySelectorAll('#boardTable tr.task-detail-trigger');
+                boardRows.forEach(function (tr) {
+                    const id = tr.getAttribute('data-id');
+                    if (!id || seen.has(id)) return;
+                    const tds = tr.querySelectorAll('td');
+                    if (tds.length < 7) return;
+
+                    const dateEl = tds[0].querySelector('div');
+                    const date = (dateEl ? dateEl.textContent : tds[0].textContent || '').trim();
+                    const status = (tds[1].textContent || '').trim();
+                    const client = (tds[2].textContent || '').trim();
+                    const type = (tds[3].textContent || '').trim();
+                    const title = (tds[4].textContent || '').replace(/\s+/g, ' ').trim();
+                    const staff = (tds[6].textContent || '').replace(/\s+/g, ' ').trim();
+
+                    seen.add(id);
+                    items.push({ id: id, date: date, status: status, client: client, type: type, title: title, staff: staff });
+                });
+
+                // 2) 티커(#tickerLatestList)에서 추가 최신 항목 보강
+                const tickerRows = document.querySelectorAll('#tickerLatestList li.task-detail-trigger');
+                tickerRows.forEach(function (li) {
+                    const id = li.getAttribute('data-id');
+                    if (!id || seen.has(id)) return;
+                    const spans = li.querySelectorAll('span');
+                    const client = spans[0] ? spans[0].textContent.trim() : '공지';
+                    const title = spans[1] ? spans[1].textContent.trim() : '';
+                    const date = spans[spans.length - 1] ? spans[spans.length - 1].textContent.trim() : '';
+                    if (!title) return;
+
+                    seen.add(id);
+                    items.push({ id: id, date: date, status: '최신', client: client, type: '업무', title: title, staff: '' });
+                });
+
+                let html = '';
+                if (items.length === 0) {
+                    html = '<div class="p-4 text-center text-gray-400 text-xs">표시할 최신 등록 업무가 없습니다.</div>';
+                } else {
+                    html = items.slice(0, 12).map(function (item) {
+                        const statusColor = item.status === '진행중'
+                            ? 'bg-amber-50 text-amber-700 border-amber-200'
+                            : (item.status === '처리완료' || item.status === '답변완료'
+                                ? 'bg-green-50 text-green-700 border-green-200'
+                                : 'bg-orange-50 text-hermes border-orange-200');
+                        return (
+                            '<div class="p-3 hover:bg-orange-50/50 transition cursor-pointer task-detail-trigger border-b border-gray-50 last:border-0" data-id="' + escapeText(item.id) + '">' +
+                                '<div class="flex items-center justify-between gap-1.5 text-[10px] mb-1">' +
+                                    '<div class="flex items-center gap-1 min-w-0">' +
+                                        '<span class="px-1.5 py-0.5 rounded font-bold border ' + statusColor + ' shrink-0">' + escapeText(item.status || '신규') + '</span>' +
+                                        '<span class="font-bold text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded truncate max-w-[120px]">' + escapeText(item.client) + '</span>' +
+                                    '</div>' +
+                                    '<span class="text-gray-400 whitespace-nowrap shrink-0">' + escapeText(item.date) + '</span>' +
+                                '</div>' +
+                                '<div class="font-bold text-gray-800 text-xs truncate leading-snug">' + escapeText(item.title) + '</div>' +
+                                (item.staff
+                                    ? '<div class="text-[10px] text-gray-500 truncate mt-1"><i class="fa-regular fa-user text-[9px] mr-1"></i>' + escapeText(item.staff) + '</div>'
+                                    : '') +
+                            '</div>'
+                        );
+                    }).join('');
+                }
+
+                if (pcLatestEl) pcLatestEl.innerHTML = html;
+                if (mobLatestEl) mobLatestEl.innerHTML = html;
+            }
+
+            function init() {
+                const pcDropdown = document.getElementById('notifDropdown');
+                const mobBtn = document.getElementById('mobileNotifBellBtn');
+                const mobDropdown = document.getElementById('mobileNotifDropdown');
+                const mobCloseBtn = document.getElementById('mobileCloseNotifBtn');
+
+                // 모바일 종 버튼 토글 연동
+                if (mobBtn && mobDropdown) {
+                    mobBtn.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        syncBadgeAndMobileList();
+                        buildLatestSummaryFromDOM();
+                        mobDropdown.classList.toggle('hidden');
+                    });
+                }
+
+                if (mobCloseBtn && mobDropdown) {
+                    mobCloseBtn.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        mobDropdown.classList.add('hidden');
+                    });
+                }
+
+                // 탭 전환 (내 담당·멘션 / 최신 등록·수정)
+                document.querySelectorAll('.notif-mini-tab').forEach(function (tabBtn) {
+                    tabBtn.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        const scope = tabBtn.getAttribute('data-scope');
+                        const tab = tabBtn.getAttribute('data-tab');
+
+                        document.querySelectorAll('.notif-mini-tab[data-scope="' + scope + '"]').forEach(function (b) {
+                            b.classList.toggle('active', b === tabBtn);
+                        });
+
+                        const mineList = document.getElementById(scope === 'pc' ? 'notifList' : 'mobileNotifList');
+                        const latestList = document.getElementById(scope === 'pc' ? 'notifLatestList' : 'mobileNotifLatestList');
+
+                        if (tab === 'latest') {
+                            buildLatestSummaryFromDOM();
+                            if (mineList) mineList.classList.add('hidden');
+                            if (latestList) latestList.classList.remove('hidden');
+                        } else {
+                            syncBadgeAndMobileList();
+                            if (latestList) latestList.classList.add('hidden');
+                            if (mineList) mineList.classList.remove('hidden');
+                        }
+                    });
+                });
+
+                // 알림 항목 클릭 시 상세 모달 열리며 알림창은 깔끔하게 닫힘
+                [pcDropdown, mobDropdown].forEach(function (dd) {
+                    if (!dd) return;
+                    dd.addEventListener('click', function (e) {
+                        if (e.target.closest('.task-detail-trigger')) {
+                            dd.classList.add('hidden');
+                        }
+                    });
+                });
+
+                // 바깥 클릭 시 모바일 드롭다운 닫기
+                document.addEventListener('click', function (e) {
+                    if (
+                        mobDropdown &&
+                        !mobDropdown.classList.contains('hidden') &&
+                        !e.target.closest('#mobileNotifBellBtn') &&
+                        !e.target.closest('#mobileNotifDropdown')
+                    ) {
+                        mobDropdown.classList.add('hidden');
+                    }
+                });
+
+                // ESC 키로 알림창 닫기
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') {
+                        if (pcDropdown) pcDropdown.classList.add('hidden');
+                        if (mobDropdown) mobDropdown.classList.add('hidden');
+                    }
+                });
+
+                // 원본 app.js가 #notifList, #notifBadge, #boardTable, #tickerLatestList를 갱신할 때 자동 동기화
+                const observeTargets = [
+                    { id: 'notifList', fn: syncBadgeAndMobileList, opts: { childList: true, subtree: true } },
+                    { id: 'notifBadge', fn: syncBadgeAndMobileList, opts: { childList: true, characterData: true, attributes: true, subtree: true } },
+                    { id: 'boardTable', fn: buildLatestSummaryFromDOM, opts: { childList: true } },
+                    { id: 'tickerLatestList', fn: buildLatestSummaryFromDOM, opts: { childList: true } }
+                ];
+
+                observeTargets.forEach(function (t) {
+                    const el = document.getElementById(t.id);
+                    if (!el) return;
+                    const obs = new MutationObserver(t.fn);
+                    obs.observe(el, t.opts);
+                });
+
+                syncBadgeAndMobileList();
+                buildLatestSummaryFromDOM();
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
             }
         })();
     </script>

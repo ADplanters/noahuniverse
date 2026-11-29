@@ -1,7 +1,7 @@
 /**
  * ADplanters x NOAH UNIVERSE - Application Main Module
  * File Location: ./js/app.js
- * Version: 1.6.0 (Full Lossless Code + Real-time Notification Popover)
+ * Version: 1.5.3 (Full Lossless Code)
  */
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -25,24 +25,24 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-const storage = getStorage(app);
+const storage = getStorage(app); 
 const provider = new GoogleAuthProvider();
 
 // 어드민 이메일 및 전역 상태 데이터 보존
 const ADMIN_EMAILS = ["hhjhhj422@gmail.com", "adp@adplanters.com", "dlghgus9997@gmail.com"];
-let currentUserRole = '';
-let currentUserName = '';
-let currentUserEmail = '';
-let currentAssignClientId = null;
+let currentUserRole = ''; 
+let currentUserName = ''; 
+let currentUserEmail = ''; 
+let currentAssignClientId = null; 
 let currentEditClientId = null;
-let currentDetailTaskId = null;
-let currentEditLibId = null;
-let currentViewLibId = null;
+let currentDetailTaskId = null; 
+let currentEditLibId = null; 
+let currentViewLibId = null; 
 let isInitialLoginLogged = false;
-let isInitialDeepLinkChecked = false;
-let tasksMap = {};
+let isInitialDeepLinkChecked = false; 
+let tasksMap = {}; 
 let clientsMap = {};
-let libraryMap = {};
+let libraryMap = {}; 
 
 let allTasksData = []; // 검색/필터링용 전체 원본 배열
 let filteredTasksData = []; // 필터링 적용 후 보존 배열
@@ -69,10 +69,6 @@ let newCommentSelectedFiles = [];
 // 전역 시스템/관리자 메모 보존
 let globalMemoContent = '';
 let isNoteHtmlMode = false;
-
-// ★ [신규] 최신 알림 센터 상태 보존
-let activeNotifications = [];
-let currentNotifFilter = 'all';
 
 // 클라이언트 상호명 비교 시 띄어쓰기 및 대소문자 제거 정규화 헬퍼
 const normalizeName = (str) => (str || '').replace(/\s+/g, '').toLowerCase();
@@ -118,23 +114,23 @@ const pendingModal = document.getElementById('pendingModal');
 const statsContainer = document.getElementById('statsContainer');
 const tasksContainer = document.getElementById('tasksContainer');
 const clientsContainer = document.getElementById('clientsContainer');
-const budgetContainer = document.getElementById('budgetContainer');
+const budgetContainer = document.getElementById('budgetContainer'); 
 const membersContainer = document.getElementById('membersContainer');
 const approvalsContainer = document.getElementById('approvalsContainer');
 const logsContainer = document.getElementById('logsContainer');
-const libraryContainer = document.getElementById('libraryContainer');
+const libraryContainer = document.getElementById('libraryContainer'); 
 
 const navItems = document.querySelectorAll('.nav-item');
 const sidebar = document.getElementById('sidebar');
 const mobileOverlay = document.getElementById('mobileOverlay');
 
 const createModal = document.getElementById('createModal');
-const editTaskModal = document.getElementById('editTaskModal');
+const editTaskModal = document.getElementById('editTaskModal'); 
 const clientModal = document.getElementById('clientModal');
 const editClientModal = document.getElementById('editClientModal');
 const assignModal = document.getElementById('assignModal');
 const detailModal = document.getElementById('detailModal');
-const budgetEditModal = document.getElementById('budgetEditModal');
+const budgetEditModal = document.getElementById('budgetEditModal'); 
 
 const libraryViewModal = document.getElementById('libraryViewModal');
 const libraryEditModal = document.getElementById('libraryEditModal');
@@ -147,15 +143,6 @@ function safeAddListener(id, eventType, callback) {
     if (el) {
         el.addEventListener(eventType, callback);
     }
-}
-
-function escapeHtmlSafe(str) {
-    return String(str || '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
 }
 
 function toggleMobileSidebar(forceState) {
@@ -185,8 +172,8 @@ function checkIsAdmin() {
 
 function checkIsAuthor(task) {
     if (!auth.currentUser || !task) return false;
-    return (task.staff === currentUserName) ||
-           (task.email === auth.currentUser.email) ||
+    return (task.staff === currentUserName) || 
+           (task.email === auth.currentUser.email) || 
            (task.uid === auth.currentUser.uid);
 }
 
@@ -218,7 +205,7 @@ function switchTab(tabName, pushHistory = true) {
     if (statsContainer) statsContainer.classList.add('hidden');
     if (tasksContainer) tasksContainer.classList.add('hidden');
     if (clientsContainer) clientsContainer.classList.add('hidden');
-    if (budgetContainer) budgetContainer.classList.add('hidden');
+    if (budgetContainer) budgetContainer.classList.add('hidden'); 
     if (membersContainer) membersContainer.classList.add('hidden');
     if (approvalsContainer) approvalsContainer.classList.add('hidden');
     if (logsContainer) logsContainer.classList.add('hidden');
@@ -236,7 +223,7 @@ function switchTab(tabName, pushHistory = true) {
         fetchClients();
     } else if (tabName === 'budget') {
         if (budgetContainer) budgetContainer.classList.remove('hidden');
-        fetchClients();
+        fetchClients(); 
     } else if (tabName === 'members') {
         if (membersContainer) membersContainer.classList.remove('hidden');
         fetchMembers();
@@ -314,20 +301,20 @@ function renderWatermark() {
         }
         rowsHtml += `</div>`;
     }
-
+    
     container.innerHTML = rowsHtml;
 }
 
 function openImageModal(imgUrl) {
     let modal = document.getElementById('globalImageModal');
-
+    
     if (!modal) {
         modal = document.createElement('div');
         modal.id = 'globalImageModal';
         modal.className = 'fixed inset-0 bg-black/80 z-[99999] flex items-center justify-center p-4 hidden backdrop-blur-xs transition-opacity duration-200';
         modal.innerHTML = `
             <div class="relative max-w-5xl max-h-[90vh] flex flex-col items-center">
-                <button type="button" id="closeImageModalBtn" class="absolute -top-10 right-0 text-white text-3xl font-bold hover:text-orange-400 transition cursor-pointer">×</button>
+                <button type="button" id="closeImageModalBtn" class="absolute -top-10 right-0 text-white text-3xl font-bold hover:text-orange-400 transition cursor-pointer">&times;</button>
                 <img id="globalImageModalImg" src="" class="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl border border-white/10" />
             </div>
         `;
@@ -339,7 +326,7 @@ function openImageModal(imgUrl) {
             }
         });
     }
-
+    
     const modalImg = document.getElementById('globalImageModalImg');
     if (modalImg) {
         modalImg.src = imgUrl;
@@ -352,19 +339,19 @@ function closeAllModals() {
     if (globalImgModal) globalImgModal.classList.add('hidden');
 
     const modals = [
-        createModal, editTaskModal, clientModal,
-        editClientModal, assignModal, detailModal,
+        createModal, editTaskModal, clientModal, 
+        editClientModal, assignModal, detailModal, 
         libraryViewModal, libraryEditModal, pendingModal, budgetEditModal
-    ];
-
-    modals.forEach(m => {
-        if (m) {
-            m.classList.add('hidden');
+    ]; 
+    
+    modals.forEach(m => { 
+        if(m) {
+            m.classList.add('hidden'); 
         }
     });
-
+    
     document.body.style.overflow = '';
-
+    
     const urlParams = new URLSearchParams(window.location.search);
     const activeTab = urlParams.get('tab') || 'dashboard';
     window.history.pushState({ tab: activeTab }, '', `${window.location.pathname}?tab=${activeTab}`);
@@ -372,11 +359,6 @@ function closeAllModals() {
 
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-        const popover = document.getElementById('notifPopover');
-        if (popover && popover.classList.contains('is-open')) {
-            closeNotifPopover();
-            return;
-        }
         closeAllModals();
     }
 });
@@ -768,11 +750,11 @@ async function buildManagerSelectionUI(containerEl, currentManagersArr, checkbox
     containerEl.innerHTML = '<div class="text-xs text-gray-400 p-2 text-center font-bold"><i class="fa-solid fa-spinner animate-spin mr-1"></i> 멤버 목록 불러오는 중...</div>';
     try {
         const usersSnap = await getDocs(query(collection(db, "users"), where("status", "==", "approved")));
-
+        
         const primary = (currentManagersArr && currentManagersArr.length > 0) ? currentManagersArr[0] : '';
         const subs = (currentManagersArr && currentManagersArr.length > 1) ? currentManagersArr.slice(1) : [];
-
-        // Firestore 데이터 상에 동일한 이메일을 가진 계정이 여러 개 존재할 경우, UI 노출을 1개로 제한하는 Map 필터링 처리
+        
+        // ★ Firestore 데이터 상에 동일한 이메일을 가진 계정이 여러 개 존재할 경우, UI 노출을 1개로 제한하는 Map 필터링 처리
         const uniqueUsersMap = new Map();
         usersSnap.forEach(uDoc => {
             const u = uDoc.data();
@@ -781,16 +763,16 @@ async function buildManagerSelectionUI(containerEl, currentManagersArr, checkbox
                 uniqueUsersMap.set(key, u);
             }
         });
-
+        
         const uniqueUsersList = Array.from(uniqueUsersMap.values());
-
+        
         let selectHtml = `
             <div class="mb-3">
                 <label class="block text-[10px] font-black text-red-500 mb-1">주 담당자 (1명 필수 지정)</label>
                 <select id="${primarySelectId}" class="w-full text-xs border border-red-200 rounded-lg p-2 focus:border-red-500 outline-none font-bold text-gray-800 bg-red-50/30">
                     <option value="">선택 안함</option>
         `;
-
+        
         let checkHtml = `
             <div>
                 <div class="flex justify-between items-center mb-1">
@@ -799,11 +781,11 @@ async function buildManagerSelectionUI(containerEl, currentManagersArr, checkbox
                 </div>
                 <div class="flex flex-col gap-1 max-h-32 overflow-y-auto p-1.5 bg-white border border-gray-200 rounded-lg shadow-inner">
         `;
-
+        
         uniqueUsersList.forEach(u => {
             const isPrimary = u.name === primary ? 'selected' : '';
             selectHtml += `<option value="${u.name}" ${isPrimary}>${u.name}</option>`;
-
+            
             const isSub = subs.includes(u.name) ? 'checked' : '';
             checkHtml += `
                 <label class="flex items-center gap-2 p-1.5 hover:bg-gray-50 rounded cursor-pointer text-[11px] font-bold text-gray-700 transition">
@@ -814,13 +796,13 @@ async function buildManagerSelectionUI(containerEl, currentManagersArr, checkbox
         });
         selectHtml += `</select></div>`;
         checkHtml += `</div></div>`;
-
+        
         containerEl.innerHTML = selectHtml + checkHtml;
 
         const selectAllBtn = containerEl.querySelector(`.${checkboxClassName}-select-all`);
         if (selectAllBtn) {
             let isAllSelected = false;
-
+            
             const allCheckboxes = containerEl.querySelectorAll(`.${checkboxClassName}`);
             const checkedBoxes = containerEl.querySelectorAll(`.${checkboxClassName}:checked`);
             if (allCheckboxes.length > 0 && allCheckboxes.length === checkedBoxes.length) {
@@ -842,411 +824,28 @@ async function buildManagerSelectionUI(containerEl, currentManagersArr, checkbox
 }
 
 // ============================================================================
-// 5. ★ [업그레이드] 최신 업데이트 알림 팝오버 모듈 & 전역 문서 클릭 이벤트
+// 5. 전역 문서 클릭 및 알림 이벤트 
 // ============================================================================
-function getNotifStorageKey() {
-    const id = (currentUserEmail || currentUserName || 'guest').toLowerCase();
-    return `adp_noah_read_notifs_v2_${id}`;
-}
-
-function getReadNotifSet() {
-    try {
-        const raw = localStorage.getItem(getNotifStorageKey());
-        const arr = raw ? JSON.parse(raw) : [];
-        return new Set(Array.isArray(arr) ? arr : []);
-    } catch (_e) {
-        return new Set();
-    }
-}
-
-function saveReadNotifSet(readSet) {
-    try {
-        const trimmed = Array.from(readSet).slice(-300);
-        localStorage.setItem(getNotifStorageKey(), JSON.stringify(trimmed));
-    } catch (_e) {
-        // 스토리지 제한 무시
-    }
-}
-
-function parseFlexibleTimeMs(val) {
-    if (!val) return 0;
-    if (typeof val === 'number') return val;
-    if (val instanceof Date) return val.getTime();
-    if (typeof val === 'object' && typeof val.toDate === 'function') {
-        return val.toDate().getTime();
-    }
-    if (typeof val === 'string') {
-        const s = val.trim();
-        if (!s) return 0;
-        // 'YYYY.MM.DD HH:mm' 또는 'YYYY.MM.DD' 형식 안전 파싱
-        const dotMatch = s.match(/^(\d{4})\.(\d{1,2})\.(\d{1,2})(?:\s+(\d{1,2}):(\d{1,2}))?/);
-        if (dotMatch) {
-            const y = parseInt(dotMatch[1], 10);
-            const m = parseInt(dotMatch[2], 10) - 1;
-            const d = parseInt(dotMatch[3], 10);
-            const hh = dotMatch[4] ? parseInt(dotMatch[4], 10) : 0;
-            const mm = dotMatch[5] ? parseInt(dotMatch[5], 10) : 0;
-            return new Date(y, m, d, hh, mm).getTime();
-        }
-        const parsed = Date.parse(s);
-        return isNaN(parsed) ? 0 : parsed;
-    }
-    return 0;
-}
-
-function formatNotifRelativeTime(ms, fallbackStr = '') {
-    if (!ms || isNaN(ms)) return fallbackStr || '최신';
-    const diff = Date.now() - ms;
-    if (diff < 0) return fallbackStr || '최신';
-    const min = Math.floor(diff / 60000);
-    if (min < 1) return '방금 전';
-    if (min < 60) return `${min}분 전`;
-    const hr = Math.floor(min / 60);
-    if (hr < 24) return `${hr}시간 전`;
-    const day = Math.floor(hr / 24);
-    if (day === 1) return '어제';
-    if (day < 7) return `${day}일 전`;
-    const dt = new Date(ms);
-    return `${dt.getFullYear()}.${String(dt.getMonth() + 1).padStart(2, '0')}.${String(dt.getDate()).padStart(2, '0')}`;
-}
-
-function openNotifPopover() {
-    const popover = document.getElementById('notifPopover');
-    const pcBtn = document.getElementById('notifBellBtn');
-    const mobBtn = document.getElementById('mobileNotifBellBtn');
-    if (!popover) return;
-
-    renderNotificationsUI();
-    popover.classList.add('is-open');
-    if (pcBtn) {
-        pcBtn.classList.add('is-active');
-        pcBtn.setAttribute('aria-expanded', 'true');
-    }
-    if (mobBtn) {
-        mobBtn.classList.add('is-active');
-        mobBtn.setAttribute('aria-expanded', 'true');
-    }
-}
-
-function closeNotifPopover() {
-    const popover = document.getElementById('notifPopover');
-    const pcBtn = document.getElementById('notifBellBtn');
-    const mobBtn = document.getElementById('mobileNotifBellBtn');
-    if (!popover) return;
-
-    popover.classList.remove('is-open');
-    if (pcBtn) {
-        pcBtn.classList.remove('is-active');
-        pcBtn.setAttribute('aria-expanded', 'false');
-    }
-    if (mobBtn) {
-        mobBtn.classList.remove('is-active');
-        mobBtn.setAttribute('aria-expanded', 'false');
-    }
-}
-
-function toggleNotifPopover() {
-    const popover = document.getElementById('notifPopover');
-    if (!popover) return;
-    if (popover.classList.contains('is-open')) {
-        closeNotifPopover();
-    } else {
-        openNotifPopover();
-    }
-}
-
-// 업무 + 클라이언트/예산 데이터를 통합해 최신 신규 등록·수정·댓글 알림 목록 생성
-function rebuildNotificationsData() {
-    const items = [];
-    const me = currentUserName || '';
-
-    // 1) 업무 / Q&A 기반 알림 (신규 등록 / 수정 / 새 댓글)
-    allTasksData.forEach(task => {
-        const createdMs = parseFlexibleTimeMs(task.createdAt) || parseFlexibleTimeMs(task.date);
-        const updatedMs = parseFlexibleTimeMs(task.updatedAt);
-        const comments = Array.isArray(task.comments) ? task.comments : [];
-        const lastComment = comments.length > 0 ? comments[comments.length - 1] : null;
-        const commentMs = lastComment ? (parseFlexibleTimeMs(lastComment.createdAt) || parseFlexibleTimeMs(lastComment.date)) : 0;
-
-        const isAssigned = Boolean(me && Array.isArray(task.assignedManagers) && task.assignedManagers.includes(me));
-        const isTagged = Boolean(
-            me && (
-                (task.title && task.title.includes(`@${me}`)) ||
-                (task.content && task.content.includes(`@${me}`)) ||
-                comments.some(c => c.text && c.text.includes(`@${me}`))
-            )
-        );
-        const isMine = isAssigned || isTagged;
-        const mineLabel = isTagged ? '멘션' : (isAssigned ? '담당' : '');
-
-        // 가장 최신 이벤트 판별 (댓글 > 수정 > 신규 등록)
-        let latestMs = createdMs;
-        let badgeType = 'new';
-        let badgeLabel = '신규 등록';
-        let category = 'new';
-        let actor = task.staff || task.name || '담당자';
-        let summary = '';
-
-        const contentSnippet = (task.content || '').replace(/\s+/g, ' ').trim();
-
-        if (lastComment && commentMs >= updatedMs && commentMs >= createdMs) {
-            latestMs = commentMs || updatedMs || createdMs;
-            badgeType = 'comment';
-            badgeLabel = `새 댓글 (${comments.length})`;
-            category = 'update';
-            actor = lastComment.author || '멤버';
-            const cText = (lastComment.text || '').replace(/\s+/g, ' ').trim();
-            summary = cText
-                ? `${actor}: "${cText}"`
-                : `${actor}님이 댓글 첨부파일을 등록했습니다.`;
-        } else if (updatedMs > 0 && updatedMs > createdMs + 5000) {
-            latestMs = updatedMs;
-            badgeType = 'edit';
-            badgeLabel = task.lastActionLabel || '내용 수정';
-            category = 'update';
-            actor = task.updatedBy || task.staff || '담당자';
-            summary = task.lastChangeSummary
-                ? task.lastChangeSummary
-                : `${actor}님이 게시물 내용 또는 상태를 업데이트했습니다. (${task.status || '답변대기'})`;
-        } else {
-            summary = contentSnippet
-                ? `${actor} · ${contentSnippet}`
-                : `${actor}님이 [${task.type || '업무'}] 항목을 새로 등록했습니다.`;
-        }
-
-        const versionStamp = `${latestMs}_${comments.length}_${task.status || ''}`;
-        items.push({
-            key: `task:${task.id}:${versionStamp}`,
-            source: 'task',
-            targetId: task.id,
-            category,
-            badgeType,
-            badgeLabel,
-            isMine,
-            mineLabel,
-            clientName: task.client || '전체 공지',
-            title: task.title || '(제목 없음)',
-            summary,
-            actor,
-            timestampMs: latestMs,
-            timeLabel: formatNotifRelativeTime(latestMs, task.date)
-        });
-    });
-
-    // 2) 클라이언트 및 예산 최근 등록/수정 알림 (관리자/리더에게 특히 유용)
-    const visibleClients = currentUserRole === 'player'
-        ? allClientsData.filter(c => Array.isArray(c.managers) && c.managers.includes(me))
-        : allClientsData;
-
-    visibleClients.forEach(c => {
-        const createdMs = parseFlexibleTimeMs(c.createdAt);
-        const updatedMs = parseFlexibleTimeMs(c.updatedAt);
-        const latestMs = Math.max(createdMs, updatedMs);
-        if (!latestMs) return;
-
-        const isEdited = updatedMs > 0 && updatedMs > createdMs + 5000;
-        const isMine = Boolean(me && Array.isArray(c.managers) && c.managers.includes(me));
-
-        items.push({
-            key: `client:${c.id}:${latestMs}`,
-            source: 'client',
-            targetId: c.id,
-            category: isEdited ? 'update' : 'new',
-            badgeType: isEdited ? 'budget' : 'client',
-            badgeLabel: isEdited ? '클라이언트·예산 수정' : '신규 클라이언트',
-            isMine,
-            mineLabel: isMine ? '담당' : '',
-            clientName: c.name || '클라이언트',
-            title: isEdited ? `${c.name} 정보/예산 업데이트` : `${c.name} 신규 등록`,
-            summary: isEdited
-                ? `계약 기간(${c.contractPeriod || '-'}) 또는 예산·메모 정보가 최근 수정되었습니다.`
-                : `${c.registeredBy || '담당자'}님이 신규 클라이언트를 등록했습니다.`,
-            actor: c.registeredBy || '담당자',
-            timestampMs: latestMs,
-            timeLabel: formatNotifRelativeTime(latestMs, '')
-        });
-    });
-
-    // 최신순 정렬 후 상위 25건 유지
-    items.sort((a, b) => (b.timestampMs || 0) - (a.timestampMs || 0));
-    activeNotifications = items.slice(0, 25);
-    renderNotificationsUI();
-}
-
-function getNotifBadgeStyle(badgeType) {
-    if (badgeType === 'new' || badgeType === 'client') {
-        return 'bg-orange-100 text-orange-700 border border-orange-200';
-    }
-    if (badgeType === 'comment') {
-        return 'bg-purple-100 text-purple-700 border border-purple-200';
-    }
-    if (badgeType === 'budget') {
-        return 'bg-emerald-100 text-emerald-700 border border-emerald-200';
-    }
-    return 'bg-blue-100 text-blue-700 border border-blue-200';
-}
-
-function renderNotificationsUI() {
-    const pcBadge = document.getElementById('notifBadge');
-    const mobBadge = document.getElementById('mobileNotifBadge');
-    const unreadPill = document.getElementById('notifUnreadPill');
-    const notifList = document.getElementById('notifList');
-
-    const readSet = getReadNotifSet();
-    const unreadCount = activeNotifications.filter(n => !readSet.has(n.key)).length;
-    const displayCount = unreadCount > 99 ? '99+' : String(unreadCount);
-
-    [pcBadge, mobBadge].forEach(badge => {
-        if (!badge) return;
-        if (unreadCount > 0) {
-            badge.innerText = displayCount;
-            badge.classList.remove('hidden');
-        } else {
-            badge.classList.add('hidden');
-        }
-    });
-
-    if (unreadPill) {
-        unreadPill.innerText = unreadCount > 0 ? `미확인 ${unreadCount}건` : '모두 확인됨';
-    }
-
-    if (!notifList) return;
-
-    const filtered = activeNotifications.filter(n => {
-        if (currentNotifFilter === 'new') return n.category === 'new';
-        if (currentNotifFilter === 'update') return n.category === 'update';
-        if (currentNotifFilter === 'mine') return n.isMine;
-        if (currentNotifFilter === 'unread') return !readSet.has(n.key);
-        return true;
-    });
-
-    if (filtered.length === 0) {
-        const emptyMsg = currentNotifFilter === 'unread'
-            ? '확인하지 않은 새 알림이 없습니다.'
-            : '표시할 최신 업데이트 알림이 없습니다.';
-        notifList.innerHTML = `
-            <div class="py-12 px-4 text-center flex flex-col items-center justify-center text-gray-400">
-                <i class="fa-regular fa-bell-slash text-2xl mb-2 text-gray-300"></i>
-                <p class="text-xs font-bold">${emptyMsg}</p>
-            </div>
-        `;
-        return;
-    }
-
-    notifList.innerHTML = filtered.map(n => {
-        const isUnread = !readSet.has(n.key);
-        const badgeCls = getNotifBadgeStyle(n.badgeType);
-        const mineChip = n.mineLabel
-            ? `<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-red-50 text-red-600 border border-red-200">${escapeHtmlSafe(n.mineLabel)}</span>`
-            : '';
-
-        return `
-            <article class="notif-card ${isUnread ? 'is-unread' : ''}" data-key="${escapeHtmlSafe(n.key)}" data-source="${n.source}" data-target-id="${escapeHtmlSafe(n.targetId)}">
-                <span class="notif-card-dot" aria-hidden="true"></span>
-                <div class="flex-1 min-w-0">
-                    <div class="flex items-center justify-between gap-1.5 mb-1">
-                        <div class="flex items-center gap-1 flex-wrap min-w-0">
-                            <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded ${badgeCls} shrink-0">${escapeHtmlSafe(n.badgeLabel)}</span>
-                            <span class="text-[10px] font-bold text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded truncate max-w-[125px]">${escapeHtmlSafe(n.clientName)}</span>
-                            ${mineChip}
-                        </div>
-                        <span class="text-[10px] text-gray-400 font-medium whitespace-nowrap shrink-0">${escapeHtmlSafe(n.timeLabel)}</span>
-                    </div>
-                    <div class="text-xs font-extrabold text-gray-900 truncate leading-snug mb-0.5">${escapeHtmlSafe(n.title)}</div>
-                    <div class="text-[11px] text-gray-600 leading-relaxed notif-summary-clamp">${escapeHtmlSafe(n.summary)}</div>
-                </div>
-            </article>
-        `;
-    }).join('');
-}
-
-// 종 버튼(PC/모바일), 닫기, 모두 읽음, 필터 탭, 작업이력 이동 이벤트 바인딩
 safeAddListener('notifBellBtn', 'click', (e) => {
     e.stopPropagation();
-    toggleNotifPopover();
-});
-
-safeAddListener('mobileNotifBellBtn', 'click', (e) => {
-    e.stopPropagation();
-    toggleNotifPopover();
+    const dropdown = document.getElementById('notifDropdown');
+    if (dropdown) dropdown.classList.toggle('hidden');
 });
 
 safeAddListener('closeNotifBtn', 'click', (e) => {
     e.stopPropagation();
-    closeNotifPopover();
+    const dropdown = document.getElementById('notifDropdown');
+    if (dropdown) dropdown.classList.add('hidden');
 });
-
-safeAddListener('notifMarkAllReadBtn', 'click', (e) => {
-    e.stopPropagation();
-    const readSet = getReadNotifSet();
-    activeNotifications.forEach(n => readSet.add(n.key));
-    saveReadNotifSet(readSet);
-    renderNotificationsUI();
-});
-
-safeAddListener('notifGoLogsBtn', 'click', (e) => {
-    e.stopPropagation();
-    closeNotifPopover();
-    switchTab('logs', true);
-});
-
-const notifFilterTabsEl = document.getElementById('notifFilterTabs');
-if (notifFilterTabsEl) {
-    notifFilterTabsEl.addEventListener('click', (e) => {
-        const tabBtn = e.target.closest('.notif-filter-tab');
-        if (!tabBtn) return;
-        e.stopPropagation();
-
-        notifFilterTabsEl.querySelectorAll('.notif-filter-tab').forEach(b => b.classList.remove('active'));
-        tabBtn.classList.add('active');
-        currentNotifFilter = tabBtn.getAttribute('data-filter') || 'all';
-        renderNotificationsUI();
-    });
-}
-
-const notifListEl = document.getElementById('notifList');
-if (notifListEl) {
-    notifListEl.addEventListener('click', (e) => {
-        const card = e.target.closest('.notif-card');
-        if (!card) return;
-        e.stopPropagation();
-
-        const key = card.getAttribute('data-key');
-        const source = card.getAttribute('data-source');
-        const targetId = card.getAttribute('data-target-id');
-
-        if (key) {
-            const readSet = getReadNotifSet();
-            readSet.add(key);
-            saveReadNotifSet(readSet);
-            renderNotificationsUI();
-        }
-
-        closeNotifPopover();
-
-        if (source === 'task' && targetId && tasksMap[targetId]) {
-            openDetailModal(targetId);
-        } else if (source === 'client') {
-            if (checkIsAdmin()) {
-                switchTab('budget', true);
-            } else {
-                switchTab('clients', true);
-            }
-        }
-    });
-}
 
 document.addEventListener('click', async (e) => {
     if (!e.target.closest('#viewCountBadgeWrapper') && !e.target.closest('#libViewCountBadgeWrapper')) {
         hideAllViewersTooltips();
     }
 
-    if (
-        !e.target.closest('#notifBellBtn') &&
-        !e.target.closest('#mobileNotifBellBtn') &&
-        !e.target.closest('#notifPopover')
-    ) {
-        closeNotifPopover();
+    if (!e.target.closest('#notifBellBtn') && !e.target.closest('#notifDropdown')) {
+        const dropdown = document.getElementById('notifDropdown');
+        if (dropdown) dropdown.classList.add('hidden');
     }
 
     const editClientBtn = e.target.closest('.edit-client-btn');
@@ -1331,8 +930,8 @@ document.addEventListener('click', async (e) => {
         return;
     }
 
-    const closeSidebarTrigger = e.target.closest('#closeSidebarBtn') ||
-                                e.target.closest('#closeSidebar') ||
+    const closeSidebarTrigger = e.target.closest('#closeSidebarBtn') || 
+                                e.target.closest('#closeSidebar') || 
                                 (e.target.closest('button') && e.target.closest('button').querySelector('#closeSidebarBtn'));
     if (closeSidebarTrigger) {
         e.preventDefault();
@@ -1341,10 +940,10 @@ document.addEventListener('click', async (e) => {
         return;
     }
 
-    const mobileMenuTrigger = e.target.closest('#mobileMenuBtn') ||
-                              e.target.closest('#hamburgerBtn') ||
-                              e.target.closest('#openSidebarBtn') ||
-                              e.target.closest('.mobile-menu-btn') ||
+    const mobileMenuTrigger = e.target.closest('#mobileMenuBtn') || 
+                              e.target.closest('#hamburgerBtn') || 
+                              e.target.closest('#openSidebarBtn') || 
+                              e.target.closest('.mobile-menu-btn') || 
                               (e.target.closest('button') && (e.target.closest('button').querySelector('.fa-bars') || e.target.closest('button').querySelector('.fa-bars-staggered')));
 
     if (mobileMenuTrigger) {
@@ -1364,12 +963,12 @@ document.addEventListener('click', async (e) => {
     if (addClientBtn && clientModal) {
         e.preventDefault();
         e.stopPropagation();
-
+        
         const form = document.getElementById('clientForm');
-        if (form) form.reset();
+        if (form) form.reset(); 
 
         const regIn = document.getElementById('c_registerName');
-        if (regIn) regIn.value = currentUserName;
+        if (regIn) regIn.value = currentUserName; 
 
         const contractPeriodIn = document.getElementById('c_contractPeriod');
         if (contractPeriodIn) {
@@ -1383,7 +982,7 @@ document.addEventListener('click', async (e) => {
                 contractPeriodIn.classList.add('bg-gray-100', 'cursor-not-allowed', 'text-gray-400');
             }
         }
-
+        
         clientModal.classList.remove('hidden');
         clientModal.style.zIndex = "99999";
         return;
@@ -1394,7 +993,7 @@ document.addEventListener('click', async (e) => {
     if (openTaskModalBtn && createModal) {
         e.preventDefault();
         e.stopPropagation();
-
+        
         if (allClientsData.length === 0) {
             await fetchClients();
         }
@@ -1414,9 +1013,9 @@ document.addEventListener('click', async (e) => {
         if (assignList && checkIsAdmin()) {
             await buildManagerSelectionUI(assignList, [], 'create-assign-manager-checkbox', 'createPrimarySelect');
             const assignArea = document.getElementById('assignManagerArea');
-            if (assignArea) assignArea.classList.remove('hidden');
+            if(assignArea) assignArea.classList.remove('hidden');
         }
-
+        
         const budgetInfo = document.getElementById('createClientBudgetInfo');
         if (budgetInfo) budgetInfo.classList.add('hidden');
 
@@ -1451,21 +1050,21 @@ document.addEventListener('click', async (e) => {
 safeAddListener('inputClient', 'change', (e) => {
     const clientName = e.target.value;
     const infoDiv = document.getElementById('createClientBudgetInfo');
-    if (!infoDiv) return;
-
+    if(!infoDiv) return;
+    
     if (clientName === "📢 전체 공지") {
         infoDiv.innerHTML = `<span class="font-bold text-blue-600"><i class="fa-solid fa-bullhorn mr-1"></i> 모든 파트너 및 멤버에게 공개되는 전체 공지사항입니다.</span>`;
         infoDiv.classList.remove('hidden');
         return;
     }
-
+    
     const client = findClientByName(clientName);
     if (client) {
         const total = Number(client.totalBudget) || 0;
         const recharged = Number(client.rechargedBudget) || 0;
         const used = Number(client.usedBudget) || 0;
         const rem = (total + recharged) - used;
-        infoDiv.innerHTML = `<span class="font-bold text-hermes">현재 충전대기: ${rem.toLocaleString()}원</span> (총 ${((total + recharged) / 10000).toLocaleString()}만 / 충전금액 ${(used / 10000).toLocaleString()}만)`;
+        infoDiv.innerHTML = `<span class="font-bold text-hermes">현재 충전대기: ${rem.toLocaleString()}원</span> (총 ${((total+recharged)/10000).toLocaleString()}만 / 충전금액 ${(used/10000).toLocaleString()}만)`;
         infoDiv.classList.remove('hidden');
     } else {
         infoDiv.classList.add('hidden');
@@ -1486,7 +1085,7 @@ safeAddListener('taskStatusFilter', 'change', applyTaskFilters);
 
 async function uploadFilesToStorage(fileList, folderName) {
     const uploadedFiles = [];
-    const filesArray = Array.from(fileList);
+    const filesArray = Array.from(fileList); 
 
     for (let i = 0; i < filesArray.length; i++) {
         const file = filesArray[i];
@@ -1494,9 +1093,9 @@ async function uploadFilesToStorage(fileList, folderName) {
         const nameWithoutExt = extIndex !== -1 ? file.name.substring(0, extIndex) : file.name;
         const ext = extIndex !== -1 ? file.name.substring(extIndex) : '';
         const safeName = nameWithoutExt.replace(/[^a-zA-Z0-9._-]/g, '_');
-        const uniqueFileName = `${Date.now()}_${Math.floor(Math.random() * 1000)}_${safeName}${ext}`;
+        const uniqueFileName = `${Date.now()}_${Math.floor(Math.random()*1000)}_${safeName}${ext}`;
         const storageReference = ref(storage, `${folderName}/${uniqueFileName}`);
-
+        
         try {
             await uploadBytes(storageReference, file);
             const downloadUrl = await getDownloadURL(storageReference);
@@ -1557,7 +1156,7 @@ function isImageFile(fileName, url) {
 function renderFileButtons(item, isTableList = false) {
     if (item.files && item.files.length > 0) {
         return item.files.map((f, idx) => {
-            const url = f.fileUrl || f.fileData;
+            const url = f.fileUrl || f.fileData; 
             const fileName = f.fileName || '첨부파일';
             const isImg = isImageFile(fileName, url);
 
@@ -1612,7 +1211,7 @@ function copyToClipboard(text, label = "링크") {
     if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(text).then(() => {
             alert(`${label}가 클립보드에 복사되었습니다.\n\n` + text);
-        }).catch(() => {
+        }).catch(err => {
             fallbackCopyToClipboard(text, label);
         });
     } else {
@@ -1630,7 +1229,7 @@ function fallbackCopyToClipboard(text, label = "링크") {
     try {
         document.execCommand('copy');
         alert(`${label}가 클립보드에 복사되었습니다.\n\n` + text);
-    } catch (_err) {
+    } catch (err) {
         alert("링크 복사에 실패했습니다. 주소창의 URL을 직접 복사해 주세요.");
     } finally {
         document.body.removeChild(textArea);
@@ -1654,12 +1253,12 @@ onAuthStateChanged(auth, async (user) => {
         currentUserEmail = user.email || '';
 
         const staffInput = document.getElementById('inputStaff');
-        if (staffInput) staffInput.value = currentUserName;
+        if(staffInput) staffInput.value = currentUserName;
 
         const userEmailEl = document.getElementById('currentUserEmail');
         if (userEmailEl) userEmailEl.innerText = currentUserEmail;
 
-        if (!isInitialLoginLogged) {
+        if(!isInitialLoginLogged) {
             logActivity("로그인", "시스템에 성공적으로 접속했습니다.");
             isInitialLoginLogged = true;
         }
@@ -1668,11 +1267,11 @@ onAuthStateChanged(auth, async (user) => {
             currentUserRole = 'admin';
             try {
                 const userRef = doc(db, "users", user.uid);
-                await setDoc(userRef, {
-                    email: user.email,
-                    name: currentUserName,
-                    role: "admin",
-                    status: "approved"
+                await setDoc(userRef, { 
+                    email: user.email, 
+                    name: currentUserName, 
+                    role: "admin", 
+                    status: "approved" 
                 }, { merge: true });
             } catch (err) {
                 console.error("Admin user sync error:", err);
@@ -1686,12 +1285,12 @@ onAuthStateChanged(auth, async (user) => {
             const userSnap = await getDoc(userRef);
 
             if (!userSnap.exists()) {
-                await setDoc(userRef, {
-                    email: user.email,
-                    name: currentUserName,
-                    role: "player",
-                    status: "pending",
-                    createdAt: new Date().toISOString()
+                await setDoc(userRef, { 
+                    email: user.email, 
+                    name: currentUserName, 
+                    role: "player", 
+                    status: "pending", 
+                    createdAt: new Date().toISOString() 
                 }, { merge: true });
                 showPendingPopup();
             } else {
@@ -1710,48 +1309,43 @@ onAuthStateChanged(auth, async (user) => {
         }
     } else {
         isInitialLoginLogged = false;
-        closeNotifPopover();
-        if (loginSection) loginSection.classList.remove('hidden');
-        if (dashboardSection) dashboardSection.classList.add('hidden');
-        if (pendingModal) pendingModal.classList.add('hidden');
+        if(loginSection) loginSection.classList.remove('hidden');
+        if(dashboardSection) dashboardSection.classList.add('hidden');
+        if(pendingModal) pendingModal.classList.add('hidden');
     }
 });
 
 function showDashboard(user) {
-    if (loginSection) loginSection.classList.add('hidden');
-    if (pendingModal) pendingModal.classList.add('hidden');
-    if (dashboardSection) dashboardSection.classList.remove('hidden');
+    if(loginSection) loginSection.classList.add('hidden');
+    if(pendingModal) pendingModal.classList.add('hidden');
+    if(dashboardSection) dashboardSection.classList.remove('hidden');
 
-    if (document.getElementById('currentUserName')) {
+    if(document.getElementById('currentUserName')) {
         document.getElementById('currentUserName').innerText = user.displayName || '사용자';
     }
-
-    if (document.getElementById('currentUserRoleName')) {
+    
+    if(document.getElementById('currentUserRoleName')) {
         const roleLabel = currentUserRole === 'admin' ? '최상위 관리자 (Admin)' : (currentUserRole === 'leader' ? '리더 (노아 대표)' : 'Player (담당 직원)');
         document.getElementById('currentUserRoleName').innerText = roleLabel;
     }
-
+    
     const isAdmin = checkIsAdmin();
-    const notifGoLogsBtn = document.getElementById('notifGoLogsBtn');
-    if (isAdmin) {
+    if(isAdmin) {
         const adminMenu = document.getElementById('adminMenuSection');
-        if (adminMenu) adminMenu.classList.remove('hidden');
-
+        if(adminMenu) adminMenu.classList.remove('hidden');
+        
         const openLibBtn = document.getElementById('openLibraryModalBtn');
-        if (openLibBtn) openLibBtn.classList.remove('hidden');
-
-        if (notifGoLogsBtn) notifGoLogsBtn.classList.remove('hidden');
+        if(openLibBtn) openLibBtn.classList.remove('hidden');
     } else {
         const adminMenu = document.getElementById('adminMenuSection');
-        if (adminMenu) adminMenu.classList.add('hidden');
-        if (notifGoLogsBtn) notifGoLogsBtn.classList.add('hidden');
+        if(adminMenu) adminMenu.classList.add('hidden');
     }
 
     setupDragAndDrop('commentInputBox', 'commentFileInputBox');
     setupDragAndDrop('inputContent', 'inputFile');
     initNewCommentDragAndDrop();
 
-    initSideMemoWidget();
+    initSideMemoWidget(); 
     fetchClients();
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -1760,9 +1354,9 @@ function showDashboard(user) {
 }
 
 function showPendingPopup() {
-    if (loginSection) loginSection.classList.remove('hidden');
-    if (dashboardSection) dashboardSection.classList.add('hidden');
-    if (pendingModal) pendingModal.classList.remove('hidden');
+    if(loginSection) loginSection.classList.remove('hidden');
+    if(dashboardSection) dashboardSection.classList.add('hidden');
+    if(pendingModal) pendingModal.classList.remove('hidden');
 }
 
 // ============================================================================
@@ -1777,7 +1371,7 @@ safeAddListener('openModalBtn', 'click', () => {
 
 safeAddListener('taskForm', 'submit', async (e) => {
     e.preventDefault();
-
+    
     const submitBtn = document.querySelector('#taskForm button[type="submit"]');
     const originalBtnText = submitBtn.innerText;
     submitBtn.innerText = "파일 업로드 및 저장 중...";
@@ -1786,7 +1380,7 @@ safeAddListener('taskForm', 'submit', async (e) => {
     const today = new Date();
     const dateStr = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`;
     const fileInput = document.getElementById('inputFile');
-
+    
     let filesArr = [];
     try {
         if (fileInput.files.length > 0) {
@@ -1802,21 +1396,21 @@ safeAddListener('taskForm', 'submit', async (e) => {
     const tTitle = document.getElementById('inputTitle').value;
     const taskType = document.getElementById('inputType').value;
     const isAdmin = checkIsAdmin();
-
+    
     let assignedManagersArr = [];
     if (isAdmin) {
         const pSel = document.getElementById('createPrimarySelect');
         const pVal = pSel ? pSel.value : '';
-        if (pVal) assignedManagersArr.push(pVal);
+        if(pVal) assignedManagersArr.push(pVal);
 
         const checkboxes = document.querySelectorAll('.create-assign-manager-checkbox:checked');
         checkboxes.forEach(cb => {
-            if (cb.value !== pVal) assignedManagersArr.push(cb.value);
+            if(cb.value !== pVal) assignedManagersArr.push(cb.value);
         });
     }
 
     const authorStaffName = document.getElementById('inputStaff').value || currentUserName || '담당자';
-    const selectedClient = document.getElementById('inputClient').value;
+    const selectedClient = document.getElementById('inputClient').value; 
 
     const newTask = {
         client: selectedClient,
@@ -1824,17 +1418,17 @@ safeAddListener('taskForm', 'submit', async (e) => {
         agency: document.getElementById('inputAgency').value,
         title: tTitle,
         content: document.getElementById('inputContent').value,
-        files: filesArr,
-        staff: authorStaffName,
+        files: filesArr, 
+        staff: authorStaffName, 
         email: auth.currentUser ? auth.currentUser.email : '',
         uid: auth.currentUser ? auth.currentUser.uid : '',
         assignedManagers: assignedManagersArr,
-        status: "답변대기",
+        status: "답변대기", 
         views: 0,
         viewers: [],
         date: dateStr,
-        createdAt: new Date().toISOString(),
-        comments: []
+        createdAt: new Date().toISOString(), 
+        comments: [] 
     };
 
     try {
@@ -1844,8 +1438,8 @@ safeAddListener('taskForm', 'submit', async (e) => {
         await logActivity("이슈 등록", `[${newTask.client}] 신규 이슈 작성: ${tTitle}`);
         fetchTasks();
         alert("이슈가 성공적으로 등록되었습니다.");
-    } catch (error) {
-        alert("DB 저장 오류: " + error.message);
+    } catch (error) { 
+        alert("DB 저장 오류: " + error.message); 
     } finally {
         submitBtn.innerText = originalBtnText;
         submitBtn.disabled = false;
@@ -1855,7 +1449,7 @@ safeAddListener('taskForm', 'submit', async (e) => {
 async function deleteTask(taskId) {
     const task = tasksMap[taskId];
     const title = task ? task.title : '해당 이슈';
-
+    
     if (confirm(`[${title}] 이슈를 정말 삭제하시겠습니까?`)) {
         try {
             await deleteDoc(doc(db, "crm_tasks", taskId));
@@ -1909,7 +1503,7 @@ async function openEditTaskModal(taskId) {
 
     if (editTaskModal) {
         editTaskModal.classList.remove('hidden');
-        editTaskModal.style.zIndex = "99999";
+        editTaskModal.style.zIndex = "99999"; 
     }
 }
 
@@ -1927,7 +1521,7 @@ async function openAssignModal(taskId) {
             listContainer = document.createElement('div');
             listContainer.id = 'assignManagerList';
             listContainer.className = 'my-4 bg-gray-50 border border-gray-200 rounded-xl p-3 max-h-[300px] overflow-y-auto shadow-inner';
-
+            
             const pDesc = modalCard.querySelector('p');
             if (pDesc) {
                 pDesc.after(listContainer);
@@ -1953,9 +1547,9 @@ async function executeAssignManagers() {
         return;
     }
 
-    const submitBtn = assignModal.querySelector('button[type="submit"]') ||
+    const submitBtn = assignModal.querySelector('button[type="submit"]') || 
                       Array.from(assignModal.querySelectorAll('button')).find(b => b.textContent.includes('배정') || b.textContent.includes('완료'));
-
+    
     const origText = submitBtn ? submitBtn.innerText : '배정 완료';
     if (submitBtn) {
         submitBtn.innerText = "저장 중...";
@@ -1970,21 +1564,15 @@ async function executeAssignManagers() {
 
         const checkboxes = assignModal.querySelectorAll('.assign-manager-checkbox:checked');
         checkboxes.forEach(cb => {
-            if (cb.value !== pVal) selectedManagers.push(cb.value);
+            if(cb.value !== pVal) selectedManagers.push(cb.value);
         });
 
-        const nowIso = new Date().toISOString();
         await updateDoc(doc(db, "crm_tasks", targetId), {
-            assignedManagers: selectedManagers,
-            updatedAt: nowIso,
-            updatedBy: currentUserName,
-            lastActionLabel: '담당자 변경',
-            lastChangeSummary: `${currentUserName}님이 담당자를 [${selectedManagers.join(', ') || '미지정'}](으)로 변경했습니다.`
+            assignedManagers: selectedManagers
         });
 
         if (tasksMap[targetId]) {
             tasksMap[targetId].assignedManagers = selectedManagers;
-            tasksMap[targetId].updatedAt = nowIso;
         }
 
         alert("담당자가 연결되었습니다.");
@@ -2007,9 +1595,9 @@ async function executeAssignManagers() {
 }
 
 function bindAssignSubmitEvents() {
-    const submitBtn = assignModal.querySelector('button[type="submit"]') ||
+    const submitBtn = assignModal.querySelector('button[type="submit"]') || 
                       Array.from(assignModal.querySelectorAll('button')).find(b => b.textContent.includes('배정') || b.textContent.includes('완료'));
-
+    
     if (submitBtn) {
         submitBtn.onclick = async (e) => {
             e.preventDefault();
@@ -2053,28 +1641,23 @@ safeAddListener('editTaskForm', 'submit', async (e) => {
             type: typeVal,
             agency: agencyVal,
             content: contentVal,
-            updatedAt: new Date().toISOString(),
-            updatedBy: currentUserName,
-            lastActionLabel: '내용 수정',
-            lastChangeSummary: `${currentUserName}님이 게시글 제목/본문 내용을 수정했습니다.`
+            updatedAt: new Date().toISOString()
         };
 
         if (fileInput && fileInput.files.length > 0) {
             const newFiles = await uploadFilesToStorage(fileInput.files, "crm_tasks");
             updatedData.files = newFiles;
-            updatedData.lastActionLabel = '첨부·내용 수정';
-            updatedData.lastChangeSummary = `${currentUserName}님이 첨부파일(${newFiles.length}건) 및 내용을 수정했습니다.`;
         }
 
         if (checkIsAdmin()) {
             const pSel = document.getElementById('editTaskPrimarySelect');
             const pVal = pSel ? pSel.value : '';
             let mgrs = [];
-            if (pVal) mgrs.push(pVal);
+            if(pVal) mgrs.push(pVal);
 
             const checkboxes = editTaskModal.querySelectorAll('.edit-assign-manager-checkbox:checked');
             checkboxes.forEach(cb => {
-                if (cb.value !== pVal) mgrs.push(cb.value);
+                if(cb.value !== pVal) mgrs.push(cb.value);
             });
             updatedData.assignedManagers = mgrs;
         }
@@ -2086,13 +1669,13 @@ safeAddListener('editTaskForm', 'submit', async (e) => {
             editTaskModal.classList.add('hidden');
         }
         alert("이슈 정보가 수정되었습니다.");
-
+        
         await fetchTasks();
         if (detailModal && !detailModal.classList.contains('hidden')) {
             openDetailModal(currentDetailTaskId);
         }
-    } catch (err) {
-        alert("이슈 수정 실패: " + err.message);
+    } catch (err) { 
+        alert("이슈 수정 실패: " + err.message); 
     } finally {
         if (submitBtn) {
             submitBtn.innerText = origText;
@@ -2117,7 +1700,7 @@ function renderRollingTickers(tasksList) {
         return items.map(item => {
             const primaryMgr = (item.assignedManagers && item.assignedManagers.length > 0) ? item.assignedManagers[0] : '미지정';
             const extraCnt = (item.assignedManagers && item.assignedManagers.length > 1) ? ` <span class="text-gray-500 font-medium ml-0.5">+${item.assignedManagers.length - 1}</span>` : '';
-
+            
             return `
             <li class="h-[40px] flex items-center justify-between group cursor-pointer task-detail-trigger border-b border-gray-50 last:border-0 hover:bg-orange-50/50 px-2 transition-colors shrink-0" data-id="${item.id}">
                 <div class="flex items-center gap-2 truncate pr-2">
@@ -2134,7 +1717,7 @@ function renderRollingTickers(tasksList) {
 
     let latestHtml = buildTickerItemsHtml(latestTasks);
     if (latestTasks.length > 3) {
-        latestHtml += buildTickerItemsHtml(latestTasks.slice(0, 3));
+        latestHtml += buildTickerItemsHtml(latestTasks.slice(0, 3)); 
     }
     latestListEl.innerHTML = latestHtml;
 
@@ -2148,19 +1731,19 @@ function renderRollingTickers(tasksList) {
     if (progressRollingInterval) clearInterval(progressRollingInterval);
 
     const startVerticalRoll = (listEl, itemCount) => {
-        if (itemCount <= 3) return null;
+        if (itemCount <= 3) return null; 
         let currentIndex = 0;
         return setInterval(() => {
             currentIndex++;
             listEl.style.transition = 'transform 0.5s ease-in-out';
             listEl.style.transform = `translateY(-${currentIndex * 40}px)`;
 
-            if (currentIndex === itemCount) {
+            if (currentIndex === itemCount) { 
                 setTimeout(() => {
                     listEl.style.transition = 'none';
                     currentIndex = 0;
                     listEl.style.transform = `translateY(0)`;
-                }, 500);
+                }, 500); 
             }
         }, 3000);
     };
@@ -2169,9 +1752,53 @@ function renderRollingTickers(tasksList) {
     progressRollingInterval = startVerticalRoll(progressListEl, progressTasks.length);
 }
 
-// 기존 함수명 호환 유지 → 신규 통합 알림 빌더 호출
-function updateNotifications(_tasksList) {
-    rebuildNotificationsData();
+function updateNotifications(tasksList) {
+    const notifBadge = document.getElementById('notifBadge');
+    const notifList = document.getElementById('notifList');
+
+    if (!currentUserName) return;
+
+    const myNotifs = [];
+
+    tasksList.forEach(task => {
+        const isAssigned = task.assignedManagers && task.assignedManagers.includes(currentUserName);
+        const isTagged = (task.title && task.title.includes(`@${currentUserName}`)) ||
+                         (task.content && task.content.includes(`@${currentUserName}`)) ||
+                         (task.comments && task.comments.some(c => c.text && c.text.includes(`@${currentUserName}`)));
+
+        if (isAssigned || isTagged) {
+            const reason = isTagged ? '💬 멘션 태그됨' : '📌 담당자 지정됨';
+            myNotifs.push({
+                id: task.id,
+                title: task.title,
+                client: task.client,
+                reason: reason,
+                date: task.date || '최신'
+            });
+        }
+    });
+
+    const buildNotifHtml = (notifs) => {
+        if (notifs.length === 0) return `<div class="p-5 text-center text-gray-400 text-xs">새로운 알림이 없습니다.</div>`;
+        return notifs.map(n => `
+            <div class="p-3 hover:bg-orange-50/50 transition cursor-pointer task-detail-trigger border-b border-gray-50 last:border-0" data-id="${n.id}">
+                <div class="flex items-center justify-between text-[10px] text-gray-400 mb-1">
+                    <span class="font-bold text-hermes">${n.reason}</span>
+                    <span>${n.date}</span>
+                </div>
+                <div class="font-bold text-gray-800 text-xs truncate leading-snug">${n.title}</div>
+                <div class="text-[10px] text-gray-500 truncate mt-1"><i class="fa-solid fa-building text-[9px] mr-1"></i>${n.client || '공지'}</div>
+            </div>
+        `).join('');
+    };
+
+    if (myNotifs.length > 0) {
+        if (notifBadge) { notifBadge.innerText = myNotifs.length; notifBadge.classList.remove('hidden'); }
+    } else {
+        if (notifBadge) notifBadge.classList.add('hidden');
+    }
+
+    if (notifList) notifList.innerHTML = buildNotifHtml(myNotifs);
 }
 
 function updateDashboardStats(tasksList) {
@@ -2187,7 +1814,7 @@ function updateDashboardStats(tasksList) {
     tasksList.forEach(t => {
         total++;
         const st = (t.status || '').trim();
-
+        
         if (st === '답변대기' || st === '대기중' || st === '') {
             wait++;
         } else if (st === '진행중') {
@@ -2215,12 +1842,12 @@ function applyTaskFilters() {
         if (keyword) {
             const clientName = (task.client || '').toLowerCase();
             const titleName = (task.title || '').toLowerCase();
-
+            
             if (target === 'client') {
                 if (!clientName.includes(keyword)) return false;
             } else if (target === 'title') {
                 if (!titleName.includes(keyword)) return false;
-            } else {
+            } else { 
                 if (!clientName.includes(keyword) && !titleName.includes(keyword)) return false;
             }
         }
@@ -2235,7 +1862,7 @@ function renderTasksPage(page) {
     currentTaskPage = page;
     const tbody = document.getElementById('boardTable');
     const emptyState = document.getElementById('emptyState');
-    if (!tbody) return;
+    if(!tbody) return;
 
     tbody.innerHTML = '';
 
@@ -2256,13 +1883,13 @@ function renderTasksPage(page) {
     }
 
     if (filteredTasksData.length === 0) {
-        if (emptyState) emptyState.style.display = 'flex';
-        if (paginationEl) paginationEl.classList.add('hidden');
+        if(emptyState) emptyState.style.display = 'flex';
+        if(paginationEl) paginationEl.classList.add('hidden');
         checkAllNavBadges();
         return;
     }
 
-    if (emptyState) emptyState.style.display = 'none';
+    if(emptyState) emptyState.style.display = 'none';
     let rowsHtml = '';
 
     pageData.forEach(item => {
@@ -2294,7 +1921,7 @@ function renderTasksPage(page) {
         const fileButton = renderFileButtons(item, true);
         const commentCount = item.comments ? item.comments.length : 0;
         const authorName = item.staff || item.name || '미상';
-
+        
         let managerDisplay = '<span class="text-gray-400 font-normal">미배정</span>';
         if (item.assignedManagers && item.assignedManagers.length > 0) {
             const primary = item.assignedManagers[0];
@@ -2349,7 +1976,7 @@ function renderTasksPage(page) {
             </tr>
         `;
     });
-
+    
     tbody.innerHTML = rowsHtml;
 
     if (totalPages > 1 && paginationEl) {
@@ -2359,10 +1986,10 @@ function renderTasksPage(page) {
             pageHtml += `<button type="button" class="task-page-btn px-3 py-1 text-xs font-bold rounded-md transition ${i === page ? 'bg-hermes text-white shadow-md' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}" data-page="${i}">${i}</button>`;
         }
         paginationEl.innerHTML = pageHtml;
-
+        
         paginationEl.querySelectorAll('.task-page-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
-                renderTasksPage(parseInt(e.currentTarget.getAttribute('data-page'), 10));
+                renderTasksPage(parseInt(e.currentTarget.getAttribute('data-page')));
             });
         });
     } else if (paginationEl) {
@@ -2383,16 +2010,16 @@ function renderTasksPage(page) {
 
 async function fetchTasks() {
     const tbody = document.getElementById('boardTable');
-    if (!tbody) return;
+    if(!tbody) return;
 
     tbody.innerHTML = '<tr><td colspan="8" class="text-center py-8 text-gray-500 font-bold"><i class="fa-solid fa-spinner animate-spin mr-2"></i> 이슈 전체 데이터 불러오는 중...</td></tr>';
 
     try {
         let fetchedData = [];
         const querySnapshot = await getDocs(collection(db, "crm_tasks"));
-        tasksMap = {};
+        tasksMap = {}; 
 
-        querySnapshot.forEach((docSnap) => {
+        querySnapshot.forEach((docSnap) => { 
             const tItem = { id: docSnap.id, ...docSnap.data() };
             fetchedData.push(tItem);
             tasksMap[docSnap.id] = tItem;
@@ -2404,19 +2031,20 @@ async function fetchTasks() {
             return (timeB || 0) - (timeA || 0);
         });
 
-        allTasksData = fetchedData;
         updateDashboardStats(fetchedData);
         renderRollingTickers(fetchedData);
         updateNotifications(fetchedData);
-        applyTaskFilters();
+
+        allTasksData = fetchedData; 
+        applyTaskFilters();         
 
     } catch (e) { console.error("Firestore fetch tasks error:", e); }
 }
 
 async function openDetailModal(taskId) {
     const task = tasksMap[taskId];
-    if (!task) return;
-
+    if(!task) return;
+    
     currentDetailTaskId = taskId;
     const urlParams = new URLSearchParams(window.location.search);
     const activeTab = urlParams.get('tab') || 'dashboard';
@@ -2447,16 +2075,16 @@ async function openDetailModal(taskId) {
         ip: currentClientIP,
         timestamp: new Date().toISOString()
     };
-
+    
     const existingViewers = task.viewers || [];
     const updatedViewers = [newViewerObj, ...existingViewers].slice(0, 10);
     task.views = (task.views || 0) + 1;
     task.viewers = updatedViewers;
 
     try {
-        await updateDoc(doc(db, "crm_tasks", taskId), {
+        await updateDoc(doc(db, "crm_tasks", taskId), { 
             views: increment(1),
-            viewers: updatedViewers
+            viewers: updatedViewers 
         });
     } catch (e) { console.error("View increment error:", e); }
 
@@ -2472,7 +2100,7 @@ async function openDetailModal(taskId) {
         } else {
             viewersListContentEl.innerHTML = task.viewers.map(v => {
                 const dateObj = new Date(v.timestamp);
-                const dateStr = dateObj.toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+                const dateStr = dateObj.toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute:'2-digit', hour12: false });
                 return `
                     <div class="flex items-center justify-between text-[11px] py-1 border-b border-gray-100 last:border-0">
                         <span class="font-bold text-gray-800">${v.name}</span>
@@ -2491,12 +2119,12 @@ async function openDetailModal(taskId) {
     }
 
     document.getElementById('detailType').innerText = task.type || '보고서';
-
+    
     const typeEl = document.getElementById('detailType');
     if (typeEl && typeEl.parentElement) {
         typeEl.parentElement.classList.add('flex-wrap', 'items-center', 'gap-1');
         let statusSelectEl = document.getElementById('detailStatusSelect');
-
+        
         const isUserAdmin = checkIsAdmin();
         const selectCursorClass = isUserAdmin ? 'cursor-pointer' : 'cursor-not-allowed bg-gray-100 text-gray-500 border-gray-200';
 
@@ -2514,7 +2142,7 @@ async function openDetailModal(taskId) {
                 statusSelectEl.removeAttribute('disabled');
             }
         }
-
+        
         const currentStatus = task.status || '답변대기';
         statusSelectEl.innerHTML = `
             <option value="답변대기" ${currentStatus === '답변대기' ? 'selected' : ''}>답변대기</option>
@@ -2526,27 +2154,19 @@ async function openDetailModal(taskId) {
         statusSelectEl.onchange = async (e) => {
             const newStatus = e.target.value;
             try {
-                const nowIso = new Date().toISOString();
-                await updateDoc(doc(db, "crm_tasks", taskId), {
-                    status: newStatus,
-                    updatedAt: nowIso,
-                    updatedBy: currentUserName,
-                    lastActionLabel: '상태 변경',
-                    lastChangeSummary: `${currentUserName}님이 상태를 '${newStatus}'(으)로 변경했습니다.`
-                });
+                await updateDoc(doc(db, "crm_tasks", taskId), { status: newStatus });
                 tasksMap[taskId].status = newStatus;
-                tasksMap[taskId].updatedAt = nowIso;
                 await logActivity("상태 변경", `[${task.title}] 상태를 '${newStatus}'(으)로 변경`);
                 alert(`상태가 '${newStatus}'(으)로 변경되었습니다.`);
                 fetchTasks();
-            } catch (err) {
+            } catch(err) {
                 alert("상태 변경 실패: " + err.message);
             }
         };
     }
 
     document.getElementById('detailClient').innerText = task.client || '-';
-
+    
     const authorName = task.staff || task.name || '담당자';
     const detailStaffEl = document.getElementById('detailStaff');
     if (detailStaffEl) {
@@ -2627,9 +2247,9 @@ async function openDetailModal(taskId) {
     } else if (budgetTotalEl) {
         budgetTotalEl.closest('.col-span-2').classList.add('hidden');
         const contractDiv = document.getElementById('detailContractPeriodDiv');
-        if (contractDiv) contractDiv.remove();
+        if (contractDiv) contractDiv.remove(); 
     }
-
+    
     const contentEl = document.getElementById('detailContent');
     if (contentEl) {
         contentEl.innerText = task.content || '등록된 내용이 없습니다.';
@@ -2676,19 +2296,10 @@ async function openDetailModal(taskId) {
                         saveMemoBtn.disabled = true;
 
                         try {
-                            const nowIso = new Date().toISOString();
-                            await updateDoc(doc(db, "crm_tasks", taskId), {
-                                otherMemo: txt,
-                                updatedAt: nowIso,
-                                updatedBy: currentUserName,
-                                lastActionLabel: '메모 수정',
-                                lastChangeSummary: `${currentUserName}님이 기타 항목 메모를 업데이트했습니다.`
-                            });
+                            await updateDoc(doc(db, "crm_tasks", taskId), { otherMemo: txt });
                             tasksMap[taskId].otherMemo = txt;
-                            tasksMap[taskId].updatedAt = nowIso;
                             await logActivity("기타 메모 수정", `[${task.title}] 기타 메모 업데이트`);
                             alert("기타 항목 메모가 저장되었습니다.");
-                            fetchTasks();
                         } catch (err) {
                             alert("메모 저장 실패: " + err.message);
                         } finally {
@@ -2749,6 +2360,7 @@ async function openDetailModal(taskId) {
             document.getElementById('btnDetailDelete').onclick = () => deleteTask(taskId);
             document.getElementById('btnDetailEdit').onclick = () => openEditTaskModal(taskId);
             document.getElementById('btnDetailAssign').onclick = () => openAssignModal(taskId);
+            
         } else if (isAuthor) {
             actionArea.innerHTML = `
                 <button type="button" id="btnDetailEdit" class="px-2 py-1 bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white text-xs font-bold rounded-lg border border-blue-200 transition shadow-2xs whitespace-nowrap">수정</button>
@@ -2778,7 +2390,7 @@ function bindInlineEditMode(taskId) {
 
     if (!titleEl || !contentEl) return;
 
-    titleEl.innerHTML = `<input type="text" id="inlineEditTitle" value="${task.title.replace(/"/g, '"')}" class="w-full text-base sm:text-lg font-black border border-orange-400 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-hermes box-border" />`;
+    titleEl.innerHTML = `<input type="text" id="inlineEditTitle" value="${task.title.replace(/"/g, '&quot;')}" class="w-full text-base sm:text-lg font-black border border-orange-400 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-hermes box-border" />`;
     contentEl.innerHTML = `<textarea id="inlineEditContent" rows="6" class="w-full text-xs sm:text-sm font-medium border border-orange-400 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-hermes box-border">${task.content}</textarea>`;
 
     if (actionArea) {
@@ -2791,35 +2403,31 @@ function bindInlineEditMode(taskId) {
         document.getElementById('btnInlineSave').onclick = async () => {
             const newTitle = document.getElementById('inlineEditTitle').value.trim();
             const newContent = document.getElementById('inlineEditContent').value.trim();
-            if (!newTitle) { alert("제목을 입력해주세요."); return; }
+            if(!newTitle) { alert("제목을 입력해주세요."); return; }
 
             document.getElementById('btnInlineSave').innerText = "저장중...";
             try {
-                const nowIso = new Date().toISOString();
-                await updateDoc(doc(db, "crm_tasks", taskId), {
-                    title: newTitle,
-                    content: newContent,
-                    updatedAt: nowIso,
-                    updatedBy: currentUserName,
-                    lastActionLabel: '내용 수정',
-                    lastChangeSummary: `${currentUserName}님이 게시글 제목/본문을 수정했습니다.`
+                await updateDoc(doc(db, "crm_tasks", taskId), { 
+                    title: newTitle, 
+                    content: newContent, 
+                    updatedAt: new Date().toISOString() 
                 });
-                tasksMap[taskId].title = newTitle;
+                tasksMap[taskId].title = newTitle; 
                 tasksMap[taskId].content = newContent;
-                tasksMap[taskId].updatedAt = nowIso;
-                alert("수정이 반영되었습니다.");
-                fetchTasks();
+                alert("수정이 반영되었습니다."); 
+                fetchTasks(); 
                 openDetailModal(taskId);
-            } catch (err) {
-                alert(err.message);
+            } catch(err) { 
+                alert(err.message); 
             }
         };
     }
 }
 
 // ============================================================================
-// 7.5. 소통 댓글 모듈
+// 7. 소통 댓글 모듈
 // ============================================================================
+
 function renderNewCommentFilePreviews() {
     let prevArea = document.getElementById('commentNewFilesPreviewArea');
     const inputBox = document.getElementById('commentInputBox');
@@ -2859,7 +2467,7 @@ function renderNewCommentFilePreviews() {
     prevArea.querySelectorAll('.remove-new-comment-file-btn').forEach(btn => {
         btn.onclick = (e) => {
             e.stopPropagation();
-            const removeIdx = parseInt(btn.getAttribute('data-idx'), 10);
+            const removeIdx = parseInt(btn.getAttribute('data-idx'));
             newCommentSelectedFiles.splice(removeIdx, 1);
             renderNewCommentFilePreviews();
         };
@@ -2921,13 +2529,13 @@ function initNewCommentDragAndDrop() {
 function renderComments(commentsArr) {
     const listEl = document.getElementById('commentListArea') || document.getElementById('commentList');
     const countEl = document.getElementById('commentCountBadge') || document.getElementById('commentCount');
-
+    
     if (countEl) countEl.innerText = commentsArr.length;
     if (!listEl) return;
-
+    
     listEl.innerHTML = '';
-
-    if (commentsArr.length === 0) {
+    
+    if(commentsArr.length === 0) {
         listEl.innerHTML = '<p class="text-xs text-gray-400 italic text-center py-4">등록된 소통 댓글이 없습니다.</p>';
         return;
     }
@@ -2968,14 +2576,14 @@ function renderComments(commentsArr) {
     listEl.querySelectorAll('.edit-comment-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            const idx = parseInt(btn.getAttribute('data-index'), 10);
+            const idx = parseInt(btn.getAttribute('data-index'));
             const comment = commentsArr[idx];
             const bodyArea = document.getElementById(`comment-body-${idx}`);
 
             if (!bodyArea || bodyArea.querySelector('textarea')) return;
 
             let currentEditFiles = comment.files ? [...comment.files] : [];
-            let newSelectedFiles = [];
+            let newSelectedFiles = []; 
 
             function renderEditFilesList() {
                 if (currentEditFiles.length === 0) return '<span class="text-[10px] text-gray-400 italic">첨부파일 없음</span>';
@@ -3018,7 +2626,7 @@ function renderComments(commentsArr) {
                 prevContainer.querySelectorAll('.remove-new-file-btn').forEach(rmBtn => {
                     rmBtn.addEventListener('click', (eEvt) => {
                         eEvt.stopPropagation();
-                        const nIdx = parseInt(rmBtn.getAttribute('data-nidx'), 10);
+                        const nIdx = parseInt(rmBtn.getAttribute('data-nidx'));
                         newSelectedFiles.splice(nIdx, 1);
                         renderNewFilesPreview();
                     });
@@ -3107,7 +2715,7 @@ function renderComments(commentsArr) {
                 filesContainer.querySelectorAll('.remove-edit-file-btn').forEach(rmBtn => {
                     rmBtn.addEventListener('click', (rmEvt) => {
                         rmEvt.stopPropagation();
-                        const fIdx = parseInt(rmBtn.getAttribute('data-fidx'), 10);
+                        const fIdx = parseInt(rmBtn.getAttribute('data-fidx'));
                         currentEditFiles.splice(fIdx, 1);
                         filesContainer.innerHTML = renderEditFilesList();
                         bindFileRemoveEvents();
@@ -3144,21 +2752,13 @@ function renderComments(commentsArr) {
                     }
 
                     const finalFiles = [...currentEditFiles, ...newlyUploadedFiles];
-                    const nowIso = new Date().toISOString();
                     commentsArr[idx].text = updatedText;
                     commentsArr[idx].files = finalFiles;
-                    commentsArr[idx].updatedAt = nowIso;
 
-                    await updateDoc(doc(db, "crm_tasks", currentDetailTaskId), {
-                        comments: commentsArr,
-                        updatedAt: nowIso,
-                        updatedBy: currentUserName,
-                        lastActionLabel: '댓글 수정',
-                        lastChangeSummary: `${currentUserName}님이 댓글 내용을 수정했습니다.`
-                    });
+                    await updateDoc(doc(db, "crm_tasks", currentDetailTaskId), { comments: commentsArr });
                     renderComments(commentsArr);
                     fetchTasks();
-                } catch (err) {
+                } catch(err) {
                     alert("댓글 수정 저장 실패: " + err.message);
                     saveBtn.innerText = "저장";
                     saveBtn.disabled = false;
@@ -3170,7 +2770,7 @@ function renderComments(commentsArr) {
     listEl.querySelectorAll('.delete-comment-btn').forEach(btn => {
         btn.addEventListener('click', async (e) => {
             e.stopPropagation();
-            const idx = parseInt(btn.getAttribute('data-index'), 10);
+            const idx = parseInt(btn.getAttribute('data-index'));
             if (confirm("댓글을 완전히 삭제하시겠습니까?")) {
                 commentsArr.splice(idx, 1);
                 await updateDoc(doc(db, "crm_tasks", currentDetailTaskId), { comments: commentsArr });
@@ -3182,14 +2782,14 @@ function renderComments(commentsArr) {
 }
 
 safeAddListener('submitNewCommentBtn', 'click', async () => {
-    if (!currentDetailTaskId) return;
+    if(!currentDetailTaskId) return;
     const task = tasksMap[currentDetailTaskId];
     const textInput = document.getElementById('commentInputBox');
     const text = textInput ? textInput.value.trim() : '';
 
-    if (!text && newCommentSelectedFiles.length === 0) {
-        alert('댓글 내용이나 첨부할 파일을 입력해 주세요.');
-        return;
+    if(!text && newCommentSelectedFiles.length === 0) { 
+        alert('댓글 내용이나 첨부할 파일을 입력해 주세요.'); 
+        return; 
     }
 
     const submitBtn = document.getElementById('submitNewCommentBtn');
@@ -3201,7 +2801,7 @@ safeAddListener('submitNewCommentBtn', 'click', async () => {
         if (newCommentSelectedFiles.length > 0) {
             commentFiles = await uploadFilesToStorage(newCommentSelectedFiles, "crm_comments");
         }
-    } catch (err) {
+    } catch(err) {
         alert(err.message);
         submitBtn.innerText = "등록";
         submitBtn.disabled = false;
@@ -3209,14 +2809,12 @@ safeAddListener('submitNewCommentBtn', 'click', async () => {
     }
 
     const now = new Date();
-    const nowIso = now.toISOString();
     const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
     const newComment = {
         author: currentUserName,
         role: currentUserRole,
         date: dateStr,
-        createdAt: nowIso,
         text: text,
         files: commentFiles
     };
@@ -3224,22 +2822,17 @@ safeAddListener('submitNewCommentBtn', 'click', async () => {
     const updatedComments = [...(task.comments || []), newComment];
 
     try {
-        await updateDoc(doc(db, "crm_tasks", currentDetailTaskId), {
-            comments: updatedComments,
-            updatedAt: nowIso,
-            updatedBy: currentUserName
-        });
-
-        if (textInput) textInput.value = '';
+        await updateDoc(doc(db, "crm_tasks", currentDetailTaskId), { comments: updatedComments });
+        
+        if(textInput) textInput.value = '';
         newCommentSelectedFiles = [];
         renderNewCommentFilePreviews();
 
         task.comments = updatedComments;
-        task.updatedAt = nowIso;
         renderComments(updatedComments);
         fetchTasks();
-    } catch (e) {
-        alert("댓글 저장 실패: " + e.message);
+    } catch (e) { 
+        alert("댓글 저장 실패: " + e.message); 
     } finally {
         submitBtn.innerText = "등록";
         submitBtn.disabled = false;
@@ -3258,20 +2851,20 @@ safeAddListener('clientForm', 'submit', async (e) => {
     const instaIn = document.getElementById('c_instaUrl');
     const metaIdIn = document.getElementById('c_metaId');
     const metaPwIn = document.getElementById('c_metaPw');
-    const instaIdIn = document.getElementById('c_instaId');
-    const instaPwIn = document.getElementById('c_instaPw');
+    const instaIdIn = document.getElementById('c_instaId'); // 인스타그램 ID
+    const instaPwIn = document.getElementById('c_instaPw'); // 인스타그램 PW
     const metaEmailIn = document.getElementById('c_metaEmail');
     const metaPhoneIn = document.getElementById('c_metaPhone');
     const memoIn = document.getElementById('c_memo');
     const instaDateIn = document.getElementById('c_instaDate');
     const metaDateIn = document.getElementById('c_metaDate');
-    const contractPeriodIn = document.getElementById('c_contractPeriod');
+    const contractPeriodIn = document.getElementById('c_contractPeriod'); 
 
     const submitBtn = clientModal.querySelector('button[type="submit"]');
     const origText = submitBtn ? submitBtn.innerText : '저장';
-    if (submitBtn) {
-        submitBtn.innerText = '저장 중...';
-        submitBtn.disabled = true;
+    if(submitBtn) { 
+        submitBtn.innerText = '저장 중...'; 
+        submitBtn.disabled = true; 
     }
 
     try {
@@ -3282,38 +2875,38 @@ safeAddListener('clientForm', 'submit', async (e) => {
             instaUrl: instaIn ? instaIn.value : '',
             metaId: metaIdIn ? metaIdIn.value : '',
             metaPw: metaPwIn ? metaPwIn.value : '',
-            instaId: instaIdIn ? instaIdIn.value : '',
-            instaPw: instaPwIn ? instaPwIn.value : '',
-            metaEmail: metaEmailIn ? metaEmailIn.value : '',
-            metaPhone: metaPhoneIn ? metaPhoneIn.value : '',
+            instaId: instaIdIn ? instaIdIn.value : '', 
+            instaPw: instaPwIn ? instaPwIn.value : '', 
+            metaEmail: metaEmailIn ? metaEmailIn.value : '', 
+            metaPhone: metaPhoneIn ? metaPhoneIn.value : '', 
             memo: memoVal,
-            budgetMemo: memoVal,
-            totalBudget: 0,
+            budgetMemo: memoVal, // memo 및 budgetMemo 데이터 동기화
+            totalBudget: 0,        
             rechargedBudget: 0,
             usedBudget: 0,
             instaDate: instaDateIn ? instaDateIn.value : '',
             metaDate: metaDateIn ? metaDateIn.value : '',
-            contractPeriod: contractPeriodIn ? contractPeriodIn.value : '',
+            contractPeriod: contractPeriodIn ? contractPeriodIn.value : '', 
             registeredBy: currentUserName,
-            managers: [currentUserName],
+            managers: [currentUserName], 
             createdAt: new Date().toISOString()
         };
 
         await addDoc(collection(db, "clients"), newClient);
         clientModal.classList.add('hidden');
-
+        
         const form = document.getElementById('clientForm');
-        if (form) form.reset();
-
+        if(form) form.reset();
+        
         await logActivity("클라이언트 등록", `[${newClient.name}] 신규 등록 완료`);
         alert("클라이언트가 성공적으로 등록되었습니다.");
         fetchClients();
     } catch (err) {
         alert("등록 실패: " + err.message);
     } finally {
-        if (submitBtn) {
-            submitBtn.innerText = origText;
-            submitBtn.disabled = false;
+        if(submitBtn) { 
+            submitBtn.innerText = origText; 
+            submitBtn.disabled = false; 
         }
     }
 });
@@ -3327,8 +2920,8 @@ async function deleteClient(clientId) {
             await logActivity("클라이언트 삭제", `[${cName}] 삭제 완료`);
             alert("삭제되었습니다.");
             fetchClients();
-        } catch (err) {
-            alert("삭제 실패: " + err.message);
+        } catch (err) { 
+            alert("삭제 실패: " + err.message); 
         }
     }
 }
@@ -3344,28 +2937,28 @@ async function openEditClientModal(clientId) {
         const instaIn = document.getElementById('edit_c_instaUrl');
         const metaIdIn = document.getElementById('edit_c_metaId');
         const metaPwIn = document.getElementById('edit_c_metaPw');
-        const instaIdIn = document.getElementById('edit_c_instaId');
-        const instaPwIn = document.getElementById('edit_c_instaPw');
+        const instaIdIn = document.getElementById('edit_c_instaId'); 
+        const instaPwIn = document.getElementById('edit_c_instaPw'); 
         const metaEmailIn = document.getElementById('edit_c_metaEmail');
         const metaPhoneIn = document.getElementById('edit_c_metaPhone');
         const memoIn = document.getElementById('edit_c_memo');
         const instaDateIn = document.getElementById('edit_c_instaDate');
         const metaDateIn = document.getElementById('edit_c_metaDate');
-        const contractPeriodIn = document.getElementById('edit_c_contractPeriod');
+        const contractPeriodIn = document.getElementById('edit_c_contractPeriod'); 
 
         if (nameIn) nameIn.value = client.name || '';
         if (homeIn) homeIn.value = client.homeUrl || '';
         if (instaIn) instaIn.value = client.instaUrl || '';
         if (metaIdIn) metaIdIn.value = client.metaId || '';
         if (metaPwIn) metaPwIn.value = client.metaPw || '';
-        if (instaIdIn) instaIdIn.value = client.instaId || '';
-        if (instaPwIn) instaPwIn.value = client.instaPw || '';
+        if (instaIdIn) instaIdIn.value = client.instaId || ''; 
+        if (instaPwIn) instaPwIn.value = client.instaPw || ''; 
         if (metaEmailIn) metaEmailIn.value = client.metaEmail || '';
         if (metaPhoneIn) metaPhoneIn.value = client.metaPhone || '';
-        if (memoIn) memoIn.value = client.budgetMemo || client.memo || '';
+        if (memoIn) memoIn.value = client.budgetMemo || client.memo || ''; // memo 및 budgetMemo 폴백
         if (instaDateIn) instaDateIn.value = client.instaDate || '';
         if (metaDateIn) metaDateIn.value = client.metaDate || '';
-
+        
         if (contractPeriodIn) {
             contractPeriodIn.value = client.contractPeriod || '';
             if (checkIsAdmin()) {
@@ -3396,25 +2989,25 @@ safeAddListener('editClientForm', 'submit', async (e) => {
     const instaIn = document.getElementById('edit_c_instaUrl');
     const metaIdIn = document.getElementById('edit_c_metaId');
     const metaPwIn = document.getElementById('edit_c_metaPw');
-    const instaIdIn = document.getElementById('edit_c_instaId');
-    const instaPwIn = document.getElementById('edit_c_instaPw');
+    const instaIdIn = document.getElementById('edit_c_instaId'); 
+    const instaPwIn = document.getElementById('edit_c_instaPw'); 
     const metaEmailIn = document.getElementById('edit_c_metaEmail');
     const metaPhoneIn = document.getElementById('edit_c_metaPhone');
     const memoIn = document.getElementById('edit_c_memo');
     const instaDateIn = document.getElementById('edit_c_instaDate');
     const metaDateIn = document.getElementById('edit_c_metaDate');
-    const contractPeriodIn = document.getElementById('edit_c_contractPeriod');
+    const contractPeriodIn = document.getElementById('edit_c_contractPeriod'); 
 
     let updatedManagers = clientsMap[currentEditClientId].managers || [];
-
+    
     const pSel = document.getElementById('editClientPrimarySelect');
     if (pSel) {
         updatedManagers = [];
         const pVal = pSel.value;
-        if (pVal) updatedManagers.push(pVal);
+        if(pVal) updatedManagers.push(pVal);
         const checkboxes = editClientModal.querySelectorAll('.edit-client-manager-checkbox:checked');
         checkboxes.forEach(cb => {
-            if (cb.value !== pVal) updatedManagers.push(cb.value);
+            if(cb.value !== pVal) updatedManagers.push(cb.value);
         });
     }
 
@@ -3426,15 +3019,15 @@ safeAddListener('editClientForm', 'submit', async (e) => {
             instaUrl: instaIn ? instaIn.value : clientsMap[currentEditClientId].instaUrl,
             metaId: metaIdIn ? metaIdIn.value : clientsMap[currentEditClientId].metaId,
             metaPw: metaPwIn ? metaPwIn.value : clientsMap[currentEditClientId].metaPw,
-            instaId: instaIdIn ? instaIdIn.value : (clientsMap[currentEditClientId].instaId || ''),
-            instaPw: instaPwIn ? instaPwIn.value : (clientsMap[currentEditClientId].instaPw || ''),
+            instaId: instaIdIn ? instaIdIn.value : (clientsMap[currentEditClientId].instaId || ''), 
+            instaPw: instaPwIn ? instaPwIn.value : (clientsMap[currentEditClientId].instaPw || ''), 
             metaEmail: metaEmailIn ? metaEmailIn.value : (clientsMap[currentEditClientId].metaEmail || ''),
             metaPhone: metaPhoneIn ? metaPhoneIn.value : (clientsMap[currentEditClientId].metaPhone || ''),
             memo: memoVal,
-            budgetMemo: memoVal,
+            budgetMemo: memoVal, // 양쪽 필드 데이터 동기화
             instaDate: instaDateIn ? instaDateIn.value : (clientsMap[currentEditClientId].instaDate || ''),
             metaDate: metaDateIn ? metaDateIn.value : (clientsMap[currentEditClientId].metaDate || ''),
-            contractPeriod: contractPeriodIn ? contractPeriodIn.value : (clientsMap[currentEditClientId].contractPeriod || ''),
+            contractPeriod: contractPeriodIn ? contractPeriodIn.value : (clientsMap[currentEditClientId].contractPeriod || ''), 
             managers: updatedManagers,
             updatedAt: new Date().toISOString()
         });
@@ -3450,7 +3043,7 @@ safeAddListener('editClientForm', 'submit', async (e) => {
 async function fetchClients() {
     const tbodyClients = document.getElementById('clientsTable');
     const emptyClients = document.getElementById('emptyClients');
-
+    
     if (tbodyClients) {
         tbodyClients.innerHTML = '<tr><td colspan="8" class="text-center py-8 text-gray-500 font-bold"><i class="fa-solid fa-spinner animate-spin mr-2"></i> 로딩 중...</td></tr>';
     }
@@ -3461,13 +3054,12 @@ async function fetchClients() {
         clientsMap = {};
 
         if (querySnapshot.empty) {
-            if (tbodyClients) tbodyClients.innerHTML = '';
-            if (emptyClients) emptyClients.style.display = 'flex';
+            if(tbodyClients) tbodyClients.innerHTML = '';
+            if(emptyClients) emptyClients.style.display = 'flex';
             checkAllNavBadges();
             const pagination = document.getElementById('clientPagination');
-            if (pagination) pagination.classList.add('hidden');
-            renderBudgetTable();
-            rebuildNotificationsData();
+            if(pagination) pagination.classList.add('hidden');
+            renderBudgetTable(); 
             return;
         }
 
@@ -3481,8 +3073,7 @@ async function fetchClients() {
         allClientsData.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
         renderClientsPage(currentClientPage || 1);
-        renderBudgetTable();
-        rebuildNotificationsData();
+        renderBudgetTable(); 
 
     } catch (e) { console.error("Client fetch error:", e); }
 }
@@ -3492,10 +3083,10 @@ function renderClientsPage(page) {
     currentClientPage = page;
     const tbody = document.getElementById('clientsTable');
     const pagination = document.getElementById('clientPagination');
-    if (!tbody) return;
+    if(!tbody) return;
 
     tbody.innerHTML = '';
-
+    
     let targetClients = allClientsData;
     if (currentUserRole === 'player') {
         targetClients = allClientsData.filter(c => c.managers && c.managers.includes(currentUserName));
@@ -3508,12 +3099,12 @@ function renderClientsPage(page) {
 
     if (targetClients.length === 0) {
         const emptyClients = document.getElementById('emptyClients');
-        if (emptyClients) emptyClients.style.display = 'flex';
-        if (pagination) pagination.classList.add('hidden');
+        if(emptyClients) emptyClients.style.display = 'flex';
+        if(pagination) pagination.classList.add('hidden');
         return;
     } else {
         const emptyClients = document.getElementById('emptyClients');
-        if (emptyClients) emptyClients.style.display = 'none';
+        if(emptyClients) emptyClients.style.display = 'none';
     }
 
     pageData.forEach(data => {
@@ -3521,9 +3112,9 @@ function renderClientsPage(page) {
         if (data.managers && data.managers.length > 0) {
             const primary = data.managers[0];
             const extraCount = data.managers.length - 1;
-
+            
             let badges = `<span class="inline-flex items-center text-red-500 text-[11px] font-bold truncate max-w-[75px]" title="주 담당자">${primary}</span>`;
-
+            
             if (extraCount > 0) {
                 const allList = data.managers.map((m, idx) => {
                     const iconColor = idx === 0 ? 'text-red-500' : 'text-orange-400';
@@ -3547,7 +3138,7 @@ function renderClientsPage(page) {
         }
 
         const isAdmin = checkIsAdmin();
-        const adminActions = isAdmin ?
+        const adminActions = isAdmin ? 
             `<td class="p-3.5 md:p-4 text-center border-l border-gray-100 bg-gray-50/50 admin-only-col align-middle whitespace-nowrap">
                 <div class="flex items-center justify-center gap-1.5">
                     <button type="button" class="edit-client-btn bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition shadow-sm whitespace-nowrap cursor-pointer" data-id="${data.id}">수정</button>
@@ -3555,9 +3146,10 @@ function renderClientsPage(page) {
                 </div>
             </td>` : `<td class="admin-only-col hidden"></td>`;
 
+        // 계정 복사 버튼 연동
         let copyMetaIdBtn = data.metaId ? `<button type="button" class="copy-text-btn text-gray-400 hover:text-hermes transition p-0.5 rounded cursor-pointer" data-copy="${data.metaId}" title="메타 ID 복사"><i class="fa-regular fa-copy text-[11px]"></i></button>` : '';
         let copyMetaPwBtn = data.metaPw ? `<button type="button" class="copy-text-btn text-gray-400 hover:text-hermes transition p-0.5 rounded cursor-pointer" data-copy="${data.metaPw}" title="메타 PW 복사"><i class="fa-regular fa-copy text-[11px]"></i></button>` : '';
-
+        
         let copyInstaIdBtn = data.instaId ? `<button type="button" class="copy-text-btn text-gray-400 hover:text-pink-600 transition p-0.5 rounded cursor-pointer" data-copy="${data.instaId}" title="인스타 ID 복사"><i class="fa-regular fa-copy text-[11px]"></i></button>` : '';
         let copyInstaPwBtn = data.instaPw ? `<button type="button" class="copy-text-btn text-gray-400 hover:text-pink-600 transition p-0.5 rounded cursor-pointer" data-copy="${data.instaPw}" title="인스타 PW 복사"><i class="fa-regular fa-copy text-[11px]"></i></button>` : '';
 
@@ -3588,8 +3180,8 @@ function renderClientsPage(page) {
         ` : '';
 
         let metaExtraHtml = '';
-        if (data.metaEmail || data.metaPhone || data.memo) {
-            const memoSnippet = data.memo ? `<div class="pt-1 mt-1 border-t border-gray-200 text-gray-600 truncate max-w-[170px] memo-hover-trigger cursor-pointer font-medium" data-memo="${data.memo.replace(/"/g, '"')}"><i class="fa-solid fa-note-sticky text-orange-400 text-[10px] mr-1"></i>${data.memo}</div>` : '';
+        if(data.metaEmail || data.metaPhone || data.memo) {
+            const memoSnippet = data.memo ? `<div class="pt-1 mt-1 border-t border-gray-200 text-gray-600 truncate max-w-[170px] memo-hover-trigger cursor-pointer font-medium" data-memo="${data.memo.replace(/"/g, '&quot;')}"><i class="fa-solid fa-note-sticky text-orange-400 text-[10px] mr-1"></i>${data.memo}</div>` : '';
             metaExtraHtml = `
                 <div class="mt-1 text-[10px] text-gray-500 bg-gray-50 p-2 rounded-lg border border-gray-200 max-w-[200px]">
                     ${data.metaEmail ? `<div class="mb-0.5 flex items-start gap-1"><span class="font-bold text-gray-400">E:</span> <span class="truncate max-w-[150px]">${data.metaEmail}</span></div>` : ''}
@@ -3601,9 +3193,10 @@ function renderClientsPage(page) {
             metaExtraHtml = `<div class="mt-1 text-[10px] text-gray-400 italic">추가 정보 없음</div>`;
         }
 
+        // budgetMemo 및 memo 필드를 상호 연동하여 노출
         const adminMemoVal = data.budgetMemo || data.memo || '';
         const adminMemoText = adminMemoVal ? `
-            <span class="memo-hover-trigger truncate block max-w-[200px] text-yellow-800 font-bold cursor-pointer bg-yellow-100/80 px-2.5 py-1 rounded-lg border border-yellow-300 shadow-2xs" data-memo="${adminMemoVal.replace(/"/g, '"')}">
+            <span class="memo-hover-trigger truncate block max-w-[200px] text-yellow-800 font-bold cursor-pointer bg-yellow-100/80 px-2.5 py-1 rounded-lg border border-yellow-300 shadow-2xs" data-memo="${adminMemoVal.replace(/"/g, '&quot;')}">
                 <i class="fa-solid fa-note-sticky text-yellow-600 mr-1"></i>${adminMemoVal}
             </span>
         ` : `<span class="text-gray-300 font-normal">-</span>`;
@@ -3642,10 +3235,10 @@ function renderClientsPage(page) {
             pageHtml += `<button type="button" class="client-page-btn px-3 py-1 text-xs font-bold rounded-md transition ${i === page ? 'bg-hermes text-white shadow-md' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}" data-page="${i}">${i}</button>`;
         }
         pagination.innerHTML = pageHtml;
-
+        
         document.querySelectorAll('.client-page-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
-                renderClientsPage(parseInt(e.target.getAttribute('data-page'), 10));
+                renderClientsPage(parseInt(e.target.getAttribute('data-page')));
             });
         });
     } else if (pagination) {
@@ -3667,7 +3260,7 @@ function renderBudgetTable() {
         if (parentContainer) {
             parentContainer.classList.add('table-scroll-container');
         }
-
+        
         const theadEl = tableEl.querySelector('thead');
         if (theadEl) {
             theadEl.innerHTML = `
@@ -3694,7 +3287,7 @@ function renderBudgetTable() {
         const total = Number(data.totalBudget) || 0;
         const recharged = Number(data.rechargedBudget) || 0;
         const used = Number(data.usedBudget) || 0;
-
+        
         sumTotal += total;
         sumRecharged += recharged;
         sumSpent += used;
@@ -3702,14 +3295,15 @@ function renderBudgetTable() {
         const maxBudget = total + recharged;
         const remaining = maxBudget - used;
         const percent = maxBudget > 0 ? Math.min(100, (used / maxBudget) * 100) : 0;
-
+        
         const formatWon = (val) => val.toLocaleString() + '원';
-        const contractPeriod = data.contractPeriod || '-';
-
+        const contractPeriod = data.contractPeriod || '-'; 
+        
+        // budgetMemo 및 memo 필드 폴백 참조
         const memoText = (data.budgetMemo || data.memo) ? (data.budgetMemo || data.memo) : '';
 
         const memoContentHtml = memoText ? `
-            <span class="memo-hover-trigger truncate block max-w-[150px] text-gray-700 font-medium cursor-pointer" data-memo="${memoText.replace(/"/g, '"')}">${memoText}</span>
+            <span class="memo-hover-trigger truncate block max-w-[150px] text-gray-700 font-medium cursor-pointer" data-memo="${memoText.replace(/"/g, '&quot;')}">${memoText}</span>
         ` : `<span class="text-gray-400">-</span>`;
 
         let budgetProgressHtml = `
@@ -3748,10 +3342,10 @@ function renderBudgetTable() {
     const elSpent = document.getElementById('kpiSpentBudget');
     const elRemaining = document.getElementById('kpiRemainingBudget');
 
-    if (elTotal) elTotal.innerText = sumTotal.toLocaleString() + '원';
-    if (elRecharged) elRecharged.innerText = sumRecharged.toLocaleString() + '원';
-    if (elSpent) elSpent.innerText = sumSpent.toLocaleString() + '원';
-    if (elRemaining) elRemaining.innerText = ((sumTotal + sumRecharged) - sumSpent).toLocaleString() + '원';
+    if(elTotal) elTotal.innerText = sumTotal.toLocaleString() + '원';
+    if(elRecharged) elRecharged.innerText = sumRecharged.toLocaleString() + '원';
+    if(elSpent) elSpent.innerText = sumSpent.toLocaleString() + '원';
+    if(elRemaining) elRemaining.innerText = ((sumTotal + sumRecharged) - sumSpent).toLocaleString() + '원';
 }
 
 function openBudgetEditModal(clientId) {
@@ -3811,7 +3405,7 @@ safeAddListener('budgetEditForm', 'submit', async (e) => {
 
     const submitBtn = budgetEditModal.querySelector('button[type="submit"]');
     const origText = submitBtn ? submitBtn.innerText : '저장';
-    if (submitBtn) { submitBtn.innerText = '저장 중...'; submitBtn.disabled = true; }
+    if(submitBtn) { submitBtn.innerText = '저장 중...'; submitBtn.disabled = true; }
 
     try {
         const updateData = {
@@ -3824,11 +3418,11 @@ safeAddListener('budgetEditForm', 'submit', async (e) => {
         if (contractIn) updateData.contractPeriod = contractIn.value;
         if (memoIn) {
             updateData.memo = memoIn.value;
-            updateData.budgetMemo = memoIn.value;
+            updateData.budgetMemo = memoIn.value; // 동시 저장으로 완벽한 연동 보장
         }
 
         await updateDoc(doc(db, "clients", currentEditBudgetId), updateData);
-
+        
         budgetEditModal.classList.add('hidden');
         alert("해당 클라이언트의 정보가 업데이트되었습니다.");
         fetchClients();
@@ -3836,7 +3430,7 @@ safeAddListener('budgetEditForm', 'submit', async (e) => {
     } catch (err) {
         alert("예산 수정 실패: " + err.message);
     } finally {
-        if (submitBtn) { submitBtn.innerText = origText; submitBtn.disabled = false; }
+        if(submitBtn) { submitBtn.innerText = origText; submitBtn.disabled = false; }
     }
 });
 
@@ -3919,16 +3513,16 @@ async function openLibraryViewModal(id) {
         ip: currentClientIP,
         timestamp: new Date().toISOString()
     };
-
+    
     const existingViewers = item.viewers || [];
     const updatedViewers = [newViewerObj, ...existingViewers].slice(0, 10);
     item.views = (item.views || 0) + 1;
     item.viewers = updatedViewers;
 
     try {
-        await updateDoc(doc(db, "crm_library", id), {
+        await updateDoc(doc(db, "crm_library", id), { 
             views: increment(1),
-            viewers: updatedViewers
+            viewers: updatedViewers 
         });
     } catch (e) { console.error("Library view update error:", e); }
 
@@ -3948,7 +3542,7 @@ async function openLibraryViewModal(id) {
         } else {
             libViewersListContentEl.innerHTML = item.viewers.map(v => {
                 const dateObj = new Date(v.timestamp);
-                const dateStr = dateObj.toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+                const dateStr = dateObj.toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute:'2-digit', hour12: false });
                 return `
                     <div class="flex items-center justify-between text-[11px] py-1 border-b border-gray-100 last:border-0">
                         <span class="font-bold text-gray-800">${v.name}</span>
@@ -3980,7 +3574,7 @@ async function openLibraryViewModal(id) {
 
     if (libraryViewModal) {
         libraryViewModal.classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden'; 
     }
     logActivity("라이브러리 열람", `[${item.title}] 가이드북 HTML 열람`);
 }
@@ -4064,9 +3658,9 @@ safeAddListener('libraryForm', 'submit', async (e) => {
 // ============================================================================
 async function fetchMembers() {
     const isAdmin = checkIsAdmin();
-    if (!isAdmin) return;
+    if(!isAdmin) return;
     const tbody = document.getElementById('membersTable');
-    if (!tbody) return;
+    if(!tbody) return;
 
     tbody.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-gray-500 font-bold"><i class="fa-solid fa-spinner animate-spin text-hermes mr-2"></i> 전체 멤버 로딩 중...</td></tr>';
 
@@ -4081,7 +3675,7 @@ async function fetchMembers() {
 
         querySnapshot.forEach((docSnap) => {
             const user = docSnap.data();
-            const statusBadge = user.status === 'approved'
+            const statusBadge = user.status === 'approved' 
                 ? '<span class="bg-blue-50 text-blue-600 px-2 py-1 rounded text-[10px] font-bold border border-blue-100 whitespace-nowrap">승인완료</span>'
                 : '<span class="bg-red-50 text-red-500 px-2 py-1 rounded text-[10px] font-bold border border-red-100 whitespace-nowrap">대기중</span>';
 
@@ -4092,9 +3686,9 @@ async function fetchMembers() {
                     <td class="p-3 md:p-4 align-middle whitespace-nowrap">${statusBadge}</td>
                     <td class="p-3 md:p-4 align-middle whitespace-nowrap">
                         <select class="role-update-select text-xs font-bold border border-gray-300 rounded p-1.5 focus:border-hermes outline-none" data-uid="${docSnap.id}">
-                            <option value="player" ${user.role === 'player' ? 'selected' : ''}>Player (담당 직원)</option>
-                            <option value="leader" ${user.role === 'leader' ? 'selected' : ''}>리더 (노아 대표)</option>
-                            <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>최상위 관리자 (Admin)</option>
+                            <option value="player" ${user.role==='player'?'selected':''}>Player (담당 직원)</option>
+                            <option value="leader" ${user.role==='leader'?'selected':''}>리더 (노아 대표)</option>
+                            <option value="admin" ${user.role==='admin'?'selected':''}>최상위 관리자 (Admin)</option>
                         </select>
                     </td>
                     <td class="p-3 md:p-4 text-center align-middle whitespace-nowrap">
@@ -4113,7 +3707,7 @@ async function fetchMembers() {
                 const uid = e.currentTarget.getAttribute('data-uid');
                 const uName = e.currentTarget.getAttribute('data-name');
                 const newRole = document.querySelector(`.role-update-select[data-uid="${uid}"]`).value;
-                if (confirm(`${uName}님의 권한을 수정하시겠습니까?`)) {
+                if(confirm(`${uName}님의 권한을 수정하시겠습니까?`)) {
                     await updateDoc(doc(db, "users", uid), { role: newRole, status: 'approved' });
                     await logActivity("권한 변경", `[${uName}] 유저의 권한을 '${newRole}'(으)로 변경`);
                     fetchMembers();
@@ -4126,7 +3720,7 @@ async function fetchMembers() {
             btn.addEventListener('click', async (e) => {
                 const uid = e.currentTarget.getAttribute('data-uid');
                 const uName = e.currentTarget.getAttribute('data-name');
-                if (confirm(`경고: ${uName}님의 계정을 영구 삭제하시겠습니까?`)) {
+                if(confirm(`경고: ${uName}님의 계정을 영구 삭제하시겠습니까?`)) {
                     await deleteDoc(doc(db, "users", uid));
                     await logActivity("계정 삭제", `[${uName}] 유저 계정 강제 탈퇴 처리`);
                     fetchMembers();
@@ -4139,10 +3733,10 @@ async function fetchMembers() {
 
 async function fetchApprovals() {
     const isAdmin = checkIsAdmin();
-    if (!isAdmin) return;
+    if(!isAdmin) return;
     const tbody = document.getElementById('approvalsTable');
     const emptyState = document.getElementById('emptyApprovals');
-    if (!tbody) return;
+    if(!tbody) return;
 
     tbody.innerHTML = '<tr><td colspan="4" class="text-center py-8 text-gray-500 font-bold"><i class="fa-solid fa-spinner animate-spin mr-2"></i> 로딩 중...</td></tr>';
 
@@ -4152,11 +3746,11 @@ async function fetchApprovals() {
         tbody.innerHTML = '';
 
         if (querySnapshot.empty) {
-            if (emptyState) emptyState.style.display = 'flex';
+            if(emptyState) emptyState.style.display = 'flex';
             return;
         }
 
-        if (emptyState) emptyState.style.display = 'none';
+        if(emptyState) emptyState.style.display = 'none';
         querySnapshot.forEach((docSnap) => {
             const user = docSnap.data();
             const tr = `
@@ -4196,10 +3790,10 @@ async function fetchApprovals() {
 
 async function fetchLogs() {
     const isAdmin = checkIsAdmin();
-    if (!isAdmin) return;
+    if(!isAdmin) return;
     const tbody = document.getElementById('logsTable');
     const emptyState = document.getElementById('emptyLogs');
-    if (!tbody) return;
+    if(!tbody) return;
 
     tbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-gray-500 font-bold"><i class="fa-solid fa-spinner animate-spin mr-2"></i> 로그 데이터 수집 중...</td></tr>';
 
@@ -4212,15 +3806,15 @@ async function fetchLogs() {
 
         tbody.innerHTML = '';
         if (logs.length === 0) {
-            if (emptyState) emptyState.style.display = 'flex';
+            if(emptyState) emptyState.style.display = 'flex';
             return;
         }
-        if (emptyState) emptyState.style.display = 'none';
+        if(emptyState) emptyState.style.display = 'none';
 
         logs.forEach(log => {
             const dateObj = new Date(log.timestamp);
-            const dateStr = dateObj.toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-
+            const dateStr = dateObj.toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute:'2-digit', second:'2-digit', hour12: false });
+            
             const tr = `
                 <tr class="hover:bg-gray-50 transition border-b border-gray-100 break-keep">
                     <td class="p-3 md:p-4 text-xs font-medium text-gray-500 align-middle whitespace-nowrap">${dateStr}</td>
@@ -4243,7 +3837,7 @@ safeAddListener('googleLoginBtn', 'click', async () => {
         await signInWithPopup(auth, provider);
     } catch (error) {
         console.error("Google 로그인 에러 예외 객체:", error);
-
+        
         if (error.code === 'auth/popup-blocked') {
             alert("브라우저 팝업이 차단되었습니다. 팝업 차단을 해제하거나 리디렉션 로그인을 진행해 주세요.");
             try {
@@ -4270,11 +3864,11 @@ navItems.forEach(item => {
     });
 });
 
-window.addEventListener('popstate', () => {
+window.addEventListener('popstate', (e) => {
     const urlParams = new URLSearchParams(window.location.search);
     const currentTab = urlParams.get('tab') || urlParams.get('menu') || 'dashboard';
     const taskId = urlParams.get('id');
-
+    
     if (taskId && tasksMap[taskId]) {
         openDetailModal(taskId);
     } else {

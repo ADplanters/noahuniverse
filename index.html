@@ -1,1375 +1,1495 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ADplanters X NOAH - 알림 팝오버 모듈 적용</title>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
-  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
-  <style>
-    :root {
-      --primary: #ff6b1a;
-      --primary-hover: #ea580c;
-      --primary-soft: #fff4ed;
-      --primary-border: #ffd8c2;
-      --noah-blue: #2563eb;
-      --bg-page: #f8fafc;
-      --bg-card: #ffffff;
-      --border: #e5e7eb;
-      --text-main: #111827;
-      --text-sub: #4b5563;
-      --text-muted: #9ca3af;
-      --radius-lg: 16px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
-      --ease-premium: cubic-bezier(0.25, 1, 0.5, 1);
-      --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.05);
-      --shadow-popover: 0 20px 50px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.06);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg-page);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      overflow-x: hidden;
-    }
-
-    /* ================= 레이아웃: 좌측 사이드바 ================= */
-    .sidebar {
-      width: 248px;
-      flex-shrink: 0;
-      background: #ffffff;
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      height: 100vh;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-    }
-
-    .sidebar-top {
-      padding: 20px 16px;
-    }
-
-    .brand-logo {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      padding: 4px 8px 20px;
-      border-bottom: 1px solid #f3f4f6;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .brand-logo .adp { color: var(--primary); }
-    .brand-logo .x { color: #cbd5e1; font-weight: 500; font-size: 16px; }
-    .brand-logo .noah { color: var(--noah-blue); font-size: 16px; }
-
-    .nav-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-sub);
-      text-decoration: none;
-      cursor: pointer;
-      transition: all 0.25s var(--ease-premium);
-    }
-
-    .nav-item:hover {
-      background: #f9fafb;
-      color: var(--text-main);
-    }
-
-    .nav-item.active {
-      background: var(--primary);
-      color: #ffffff;
-      box-shadow: 0 6px 16px rgba(255, 107, 26, 0.28);
-    }
-
-    .nav-section-label {
-      margin: 20px 0 8px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-    }
-
-    /* ================= 좌측 하단 계정 + 알림 위젯 ================= */
-    .sidebar-bottom {
-      padding: 14px 16px 16px;
-      border-top: 1px solid #f1f5f9;
-      background: #ffffff;
-      position: relative; /* 팝오버 기준점 */
-    }
-
-    .account-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .account-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .account-avatar {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--primary-soft);
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      font-weight: 700;
-    }
-
-    .account-meta {
-      min-width: 0;
-    }
-
-    .account-name {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .account-email {
-      font-size: 11px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .account-role {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--primary);
-      margin-top: 1px;
-    }
-
-    .logout-btn {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #ffffff;
-      color: var(--text-sub);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.25s var(--ease-premium);
-    }
-
-    .logout-btn:hover {
-      background: #f9fafb;
-      border-color: #d1d5db;
-      color: var(--text-main);
-    }
-
-    /* ============================================================
-       [알림 모듈 CSS 시작] 기존 프로젝트 CSS 파일에 복사 가능
-       ============================================================ */
-
-    /* 종 모양 알림 버튼 */
-    .noti-bell-btn {
-      position: relative;
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--primary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: all 0.3s var(--ease-premium);
-    }
-
-    .noti-bell-btn:hover,
-    .noti-bell-btn.is-active {
-      background: var(--primary-soft);
-      border-color: var(--primary-border);
-      transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(255, 107, 26, 0.16);
-    }
-
-    .noti-bell-btn.ringing svg {
-      animation: bellShake 0.65s var(--ease-premium);
-    }
-
-    @keyframes bellShake {
-      0%, 100% { transform: rotate(0); }
-      20% { transform: rotate(15deg); }
-      40% { transform: rotate(-13deg); }
-      60% { transform: rotate(9deg); }
-      80% { transform: rotate(-6deg); }
-    }
-
-    /* 숫자 배지 */
-    .noti-badge {
-      position: absolute;
-      top: 2px;
-      right: 1px;
-      min-width: 19px;
-      height: 19px;
-      padding: 0 5px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #ff6b1a, #ef4444);
-      color: #ffffff;
-      font-size: 10px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border: 2px solid #ffffff;
-      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.35);
-      transition: transform 0.25s var(--ease-premium), opacity 0.25s ease;
-    }
-
-    .noti-badge.is-hidden {
-      transform: scale(0);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    /* 알림 팝오버 패널 (사이드바 우측 하단 정렬로 잘림 방지) */
-    .noti-popover {
-      position: fixed;
-      left: 260px;
-      bottom: 18px;
-      width: 400px;
-      max-height: min(620px, calc(100vh - 36px));
-      background: rgba(255, 255, 255, 0.98);
-      backdrop-filter: blur(16px);
-      border-radius: 18px;
-      box-shadow: var(--shadow-popover);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      z-index: 1000;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateX(-10px) translateY(8px) scale(0.96);
-      transform-origin: bottom left;
-      transition: all 0.35s var(--ease-premium);
-    }
-
-    .noti-popover.is-open {
-      opacity: 1;
-      visibility: visible;
-      transform: translateX(0) translateY(0) scale(1);
-    }
-
-    /* 팝오버 상단 헤더 (은은한 쉬머 포인트 적용) */
-    .noti-header {
-      position: relative;
-      padding: 16px 18px 12px;
-      background: linear-gradient(135deg, #fffaf6 0%, #ffffff 65%);
-      border-bottom: 1px solid #f1f5f9;
-      overflow: hidden;
-    }
-
-    .noti-header::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        110deg,
-        transparent 25%,
-        rgba(255, 107, 26, 0.06) 45%,
-        transparent 65%
-      );
-      transform: translateX(-100%);
-      animation: headerShimmer 5.5s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    @keyframes headerShimmer {
-      0%, 55% { transform: translateX(-100%); }
-      100% { transform: translateX(120%); }
-    }
-
-    .noti-header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      position: relative;
-      z-index: 1;
-    }
-
-    .noti-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .noti-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--text-main);
-      letter-spacing: -0.02em;
-    }
-
-    .noti-unread-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-
-    .noti-header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .noti-text-btn {
-      border: none;
-      background: transparent;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-sub);
-      padding: 5px 8px;
-      border-radius: 7px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .noti-text-btn:hover {
-      background: #f3f4f6;
-      color: var(--primary);
-    }
-
-    .noti-close-btn {
-      width: 26px;
-      height: 26px;
-      border: none;
-      border-radius: 7px;
-      background: transparent;
-      color: var(--text-muted);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s ease;
-    }
-
-    .noti-close-btn:hover {
-      background: #f3f4f6;
-      color: var(--text-main);
-    }
-
-    /* 필터 탭 */
-    .noti-tabs {
-      display: flex;
-      gap: 6px;
-      position: relative;
-      z-index: 1;
-    }
-
-    .noti-tab {
-      border: 1px solid #e5e7eb;
-      background: #ffffff;
-      color: var(--text-sub);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.25s var(--ease-premium);
-    }
-
-    .noti-tab:hover {
-      border-color: var(--primary-border);
-      color: var(--primary);
-    }
-
-    .noti-tab.active {
-      background: var(--text-main);
-      border-color: var(--text-main);
-      color: #ffffff;
-    }
-
-    /* 알림 리스트 스크롤 영역 */
-    .noti-list {
-      overflow-y: auto;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      flex: 1;
-    }
-
-    .noti-list::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    .noti-list::-webkit-scrollbar-thumb {
-      background: #e2e8f0;
-      border-radius: 999px;
-    }
-
-    /* 개별 알림 카드 */
-    .noti-item {
-      position: relative;
-      display: flex;
-      align-items: flex-start;
-      gap: 11px;
-      padding: 12px 12px 12px 14px;
-      border-radius: 12px;
-      border: 1px solid transparent;
-      background: #ffffff;
-      cursor: pointer;
-      transition: all 0.28s var(--ease-premium);
-    }
-
-    .noti-item.is-unread {
-      background: #fffaf7;
-      border-color: #ffedd5;
-    }
-
-    .noti-item:hover {
-      background: #f8fafc;
-      border-color: #e2e8f0;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-    }
-
-    .noti-item.is-unread:hover {
-      background: #fff5ee;
-      border-color: var(--primary-border);
-    }
-
-    /* 안 읽음 표시 점 */
-    .noti-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--primary);
-      margin-top: 6px;
-      flex-shrink: 0;
-      box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.16);
-      transition: opacity 0.2s ease;
-    }
-
-    .noti-item:not(.is-unread) .noti-dot {
-      background: #d1d5db;
-      box-shadow: none;
-    }
-
-    .noti-body {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .noti-meta-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 4px;
-    }
-
-    .noti-badges {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
-
-    .noti-type-badge {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 5px;
-      letter-spacing: -0.01em;
-    }
-
-    .badge-new { background: #fff0e6; color: #ea580c; }
-    .badge-edit { background: #eff6ff; color: #2563eb; }
-    .badge-comment { background: #f5f3ff; color: #7c3aed; }
-    .badge-budget { background: #ecfdf5; color: #059669; }
-
-    .noti-client-tag {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-sub);
-      background: #f1f5f9;
-      padding: 2px 6px;
-      border-radius: 5px;
-      max-width: 130px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .noti-time {
-      font-size: 11px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .noti-item-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .noti-item-summary {
-      font-size: 12px;
-      line-height: 1.45;
-      color: var(--text-sub);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .noti-empty {
-      padding: 46px 20px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 13px;
-    }
-
-    /* 팝오버 하단 푸터 */
-    .noti-footer {
-      padding: 11px 16px;
-      border-top: 1px solid #f1f5f9;
-      background: #fcfcfd;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .noti-footer-hint {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .noti-footer-link {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--primary);
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      border: none;
-      background: transparent;
-    }
-
-    .noti-footer-link:hover {
-      text-decoration: underline;
-    }
-
-    /* 상세 보기 스케일 모달 */
-    .noti-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.42);
-      backdrop-filter: blur(6px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 1100;
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.3s var(--ease-premium);
-    }
-
-    .noti-modal-backdrop.is-open {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .noti-modal {
-      width: 100%;
-      max-width: 460px;
-      background: #ffffff;
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
-      transform: scale(0.92) translateY(10px);
-      transition: transform 0.35s var(--ease-premium);
-    }
-
-    .noti-modal-backdrop.is-open .noti-modal {
-      transform: scale(1) translateY(0);
-    }
-
-    .noti-modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .noti-modal-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text-main);
-      margin-top: 6px;
-    }
-
-    .noti-modal-box {
-      background: #f8fafc;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 14px;
-      font-size: 13px;
-      line-height: 1.6;
-      color: var(--text-sub);
-      margin-bottom: 16px;
-    }
-
-    .noti-modal-meta {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .noti-modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    .btn-secondary {
-      padding: 9px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #ffffff;
-      color: var(--text-sub);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-primary {
-      padding: 9px 16px;
-      border-radius: 10px;
-      border: none;
-      background: var(--primary);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.2s ease;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    /* ============================================================
-       [알림 모듈 CSS 끝]
-       ============================================================ */
-
-    /* ================= 우측 메인 미리보기 영역 ================= */
-    .main-content {
-      flex: 1;
-      padding: 28px 32px;
-      min-width: 0;
-    }
-
-    .demo-banner {
-      background: #fff9f5;
-      border: 1px solid var(--primary-border);
-      border-radius: 14px;
-      padding: 18px 20px;
-      margin-bottom: 22px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .demo-banner p {
-      font-size: 13.5px;
-      color: var(--text-sub);
-      line-height: 1.55;
-    }
-
-    .demo-controls {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .dashboard-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 18px;
-    }
-
-    .dash-card {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .dash-card h3 {
-      font-size: 15px;
-      font-weight: 800;
-      margin-bottom: 14px;
-    }
-
-    .dash-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid #f3f4f6;
-      font-size: 13px;
-    }
-
-    .dash-row:last-child { border-bottom: none; }
-
-    /* ================= 반응형 브레이크포인트 ================= */
-    @media (max-width: 1024px) {
-      .dashboard-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 768px) {
-      body {
-        flex-direction: column;
-      }
-
-      .sidebar {
-        width: 100%;
-        height: auto;
-        position: static;
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-      }
-
-      .noti-popover {
-        left: 16px;
-        right: 16px;
-        bottom: 16px;
-        width: auto;
-        max-height: 75vh;
-        transform-origin: bottom center;
-      }
-
-      .main-content {
-        padding: 18px;
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- 기본 SEO 메타데이터 -->
+    <title>ADplanters x NOAH UNIVERSE | 공식 파트너십 관리 시스템</title>
+    <meta name="description" content="ADplanters와 NOAH UNIVERSE의 성공적인 프로젝트와 동반 성장을 이끄는 통합 비즈니스 협업 공간입니다.">
+    <meta name="keywords" content="ADplanters, NOAH UNIVERSE, 애드플랜터스, 노아유니버스, 파트너십, 마케팅 CRM">
+    <meta name="robots" content="index, follow">
+
+    <!-- 구글 서치콘솔 색인 오류 해결을 위한 표준(Canonical) URL 태그 -->
+    <link rel="canonical" href="https://placepartner.cloud/">
+    
+    <!-- 파비콘 -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23F37021'/><text x='50%' y='50%' font-family='system-ui, -apple-system, sans-serif' font-weight='900' font-size='40' fill='%23FFFFFF' text-anchor='middle' dominant-baseline='central' dy='-2px'>AP</text></svg>">
+    
+    <!-- SNS 공유용 메타데이터 (Open Graph) -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="ADplanters x NOAH UNIVERSE | 공식 파트너십">
+    <meta property="og:description" content="양사의 성공적인 프로젝트와 동반 성장을 이끄는 통합 비즈니스 협업 공간입니다.">
+    <meta property="og:image" content="https://adplanters.github.io/noahuniverse/assets/og-image.png">
+    <meta property="og:url" content="https://placepartner.cloud/">
+    <meta property="og:site_name" content="ADplanters x NOAH UNIVERSE">
+
+    <!-- Tailwind CSS (Typography 플러그인 포함) -->
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        hermes: { DEFAULT: '#F37021', light: '#fde9db', hover: '#e05d0e' },
+                        noah: { DEFAULT: '#0047AB', light: '#e0ebf9' },
+                        adplanters: { DEFAULT: '#111827' }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- 폰트어썸 아이콘 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- 외부 CSS 연결 -->
+    <link rel="stylesheet" href="style.css?v=1.2.5">
+
+    <!-- ★ [기존 유지] 예산 통합 관리: 기간마감 / 충전완료 / 수동마감 투명 오버레이 및 마감 버튼 스타일 -->
+    <style id="budget-close-overlay-styles">
+        /* 첫 번째 컬럼(클라이언트명) 텍스트·배지 오버랩(겹침) 방지 */
+        #budgetTable td:first-child {
+            min-width: 175px;
+            white-space: normal !important;
+            word-break: keep-all;
+            vertical-align: middle;
+        }
+
+        /* 기본 마감 상태(기간마감 / 수동마감): 고객 전체 행 투명 슬레이트 오버레이 */
+        #budgetTable tr.budget-row-closed td {
+            background-color: rgba(100, 116, 139, 0.18) !important;
+            transition: background-color 0.35s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.35s ease;
+        }
+        #budgetTable tr.budget-row-closed td:first-child {
+            box-shadow: inset 4px 0 0 #64748b;
+        }
+
+        /* 예산 100% 충전 완료 상태: 고객 전체 행 투명 로즈 오버레이 */
+        #budgetTable tr.budget-row-closed.budget-closed-full td {
+            background-color: rgba(239, 68, 68, 0.11) !important;
+        }
+        #budgetTable tr.budget-row-closed.budget-closed-full td:first-child {
+            box-shadow: inset 4px 0 0 #ef4444;
+        }
+
+        /* 오버레이된 행 내부 콘텐츠 가독성 구분 (버튼 셀 제외) */
+        #budgetTable tr.budget-row-closed td:not(.budget-action-cell) {
+            color: rgba(30, 41, 59, 0.72);
+        }
+        #budgetTable tr.budget-row-closed:hover td {
+            filter: brightness(0.97);
+        }
+
+        /* 마감 상태 배지: 상호명 우측이 아닌 아래 줄로 깔끔하게 배치하여 다음 칸 침범 방지 */
+        .budget-status-badges {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+            margin-top: 5px;
+            width: 100%;
+        }
+        .budget-status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 1px 6px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 800;
+            line-height: 1.4;
+            white-space: nowrap;
+        }
+        .budget-badge-expired {
+            background-color: rgba(71, 85, 105, 0.2);
+            color: #334155;
+        }
+        .budget-badge-budget {
+            background-color: rgba(239, 68, 68, 0.18);
+            color: #b91c1c;
+        }
+        .budget-badge-manual {
+            background-color: rgba(15, 23, 42, 0.16);
+            color: #0f172a;
+        }
+
+        /* 수정 + 마감 버튼 정렬 및 스타일 */
+        .budget-action-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
+        .budget-manual-close-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.25;
+            white-space: nowrap;
+            cursor: pointer;
+            border: 1px solid #475569;
+            background-color: #475569;
+            color: #ffffff;
+            transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .budget-manual-close-btn:hover {
+            background-color: #334155;
+            border-color: #334155;
+            transform: translateY(-1px);
+        }
+        .budget-manual-close-btn.is-manual-closed {
+            background-color: #ffffff;
+            color: #475569;
+            border: 1px solid #94a3b8;
+        }
+        .budget-manual-close-btn.is-manual-closed:hover {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            border-color: #475569;
+        }
+    </style>
+
+    <!-- ★ [신규 추가] 최신 알림 팝오버 전용 스타일 (사이드바 잘림 방지 & 반응형 프리미엄 UI) -->
+    <style id="notification-popover-styles">
+        /* 종 아이콘 버튼 강조 및 활성 상태 */
+        #notifBellBtn,
+        #mobileNotifBellBtn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            border: 1px solid transparent;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        #notifBellBtn:hover,
+        #notifBellBtn.is-active,
+        #mobileNotifBellBtn:hover,
+        #mobileNotifBellBtn.is-active {
+            background-color: #fff4ed;
+            border-color: #fed7aa;
+            color: #F37021;
+            box-shadow: 0 6px 14px rgba(243, 112, 33, 0.16);
+            transform: translateY(-1px);
+        }
+
+        /* 두 자릿수 숫자도 깨지지 않는 알림 배지 */
+        .notif-count-badge {
+            min-width: 18px;
+            height: 18px;
+            padding: 0 4px;
+            font-size: 9px;
+            line-height: 1;
+            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.38);
+        }
+
+        /* 사이드바 우측 하단 독립 팝오버 (overflow-hidden 영향 0%) */
+        #notifPopover {
+            position: fixed;
+            left: 268px;
+            bottom: 18px;
+            width: 392px;
+            max-height: min(600px, calc(100vh - 36px));
+            background: rgba(255, 255, 255, 0.98);
+            -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(226, 232, 240, 0.95);
+            border-radius: 18px;
+            box-shadow: 0 24px 56px -8px rgba(15, 23, 42, 0.2), 0 4px 16px rgba(243, 112, 33, 0.08);
+            z-index: 99990;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateX(-10px) translateY(8px) scale(0.96);
+            transform-origin: bottom left;
+            transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        #notifPopover.is-open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateX(0) translateY(0) scale(1);
+        }
+
+        /* 팝오버 상단 헤더 (은은한 쉬머 포인트) */
+        .notif-popover-header {
+            position: relative;
+            padding: 15px 16px 12px;
+            background: linear-gradient(135deg, #fffaf6 0%, #ffffff 70%);
+            border-bottom: 1px solid #f1f5f9;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .notif-popover-header::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(110deg, transparent 25%, rgba(243, 112, 33, 0.07) 45%, transparent 65%);
+            transform: translateX(-100%);
+            animation: notifHeaderShimmer 5.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes notifHeaderShimmer {
+            0%, 55% { transform: translateX(-100%); }
+            100% { transform: translateX(120%); }
+        }
+
+        /* 필터 탭 버튼 */
+        .notif-filter-tab {
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+            white-space: nowrap;
+        }
+        .notif-filter-tab:hover {
+            border-color: #fed7aa;
+            color: #F37021;
+        }
+        .notif-filter-tab.active {
+            background: #111827;
+            border-color: #111827;
+            color: #ffffff;
+        }
+
+        /* 알림 목록 카드 */
+        .notif-card {
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 11px 12px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            background: #ffffff;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .notif-card.is-unread {
+            background: #fffaf6;
+            border-color: #ffedd5;
+        }
+        .notif-card:hover {
+            background: #f8fafc;
+            border-color: #e2e8f0;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+        }
+        .notif-card.is-unread:hover {
+            background: #fff4eb;
+            border-color: #fdba74;
+        }
+        .notif-card-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 9999px;
+            margin-top: 6px;
+            flex-shrink: 0;
+            background: #cbd5e1;
+        }
+        .notif-card.is-unread .notif-card-dot {
+            background: #F37021;
+            box-shadow: 0 0 0 3px rgba(243, 112, 33, 0.16);
+        }
+        .notif-summary-clamp {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* 모바일(768px 미만): 상단 탑바 하단으로 자동 배치 */
+        @media (max-width: 767px) {
+            #notifPopover {
+                left: 12px;
+                right: 12px;
+                top: 62px;
+                bottom: auto;
+                width: auto;
+                max-height: calc(100vh - 82px);
+                transform: translateY(-8px) scale(0.97);
+                transform-origin: top right;
+            }
+            #notifPopover.is-open {
+                transform: translateY(0) scale(1);
+            }
+        }
+    </style>
 </head>
-<body>
+<body class="bg-grid-pattern text-gray-800 font-sans min-h-screen relative flex flex-col justify-between overflow-x-hidden">
 
-  <!-- ================= 좌측 사이드바 ================= -->
-  <aside class="sidebar">
-    <div class="sidebar-top">
-      <div class="brand-logo">
-        <span class="adp">ADplanters</span>
-        <span class="x">X</span>
-        <span class="noah">NOAH</span>
-      </div>
-
-      <nav class="nav-group">
-        <a class="nav-item" href="#board">파트너 통합 보드</a>
-        <a class="nav-item" href="#clients">클라이언트 관리</a>
-        <a class="nav-item active" href="#qna">업무 / Q&A</a>
-        <a class="nav-item" href="#insight">인사이트 라이브러리</a>
-      </nav>
-
-      <div class="nav-section-label">ADMIN ONLY</div>
-      <nav class="nav-group">
-        <a class="nav-item" href="#budget">예산 통합 관리 (ADMIN)</a>
-        <a class="nav-item" href="#members">멤버 관리 (권한/탈퇴)</a>
-        <a class="nav-item" href="#approval">신규 가입 승인</a>
-        <a class="nav-item" href="#logs">접속 및 작업 이력</a>
-      </nav>
+    <!-- 화면 전체 중앙 고정 워터마크 -->
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden flex items-center justify-center select-none" aria-hidden="true">
+        <div id="watermarkGrid" class="flex flex-col opacity-[0.05]" 
+             style="width: 400vw; height: 400vh; transform: rotate(-20deg); gap: 2.5rem; justify-content: center; align-items: center;"></div>
     </div>
 
-    <!-- 좌측 하단 계정 + 종 모양 알림 영역 -->
-    <div class="sidebar-bottom">
-      <div class="account-row">
-        <div class="account-info">
-          <div class="account-avatar">AD</div>
-          <div class="account-meta">
-            <div class="account-name">애드플랜터스*</div>
-            <div class="account-email">adp@adplanters.com</div>
-            <div class="account-role">최상위 관리자 (Admin)</div>
-          </div>
+    <!-- 1. 로그인 화면 -->
+    <div id="loginSection" class="relative z-10 flex-1 flex flex-col items-center justify-center p-4">
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-hermes-light text-hermes mb-4 shadow-sm">
+                <i class="fa-solid fa-handshake-angle text-2xl"></i>
+            </div>
+            <div class="flex items-center justify-center gap-2 text-2xl sm:text-3xl font-black tracking-tight mb-2">
+                <span class="text-hermes">ADplanters</span>
+                <span class="text-gray-300 font-normal">✕</span>
+                <span class="text-noah">NOAH UNIVERSE</span>
+            </div>
+            <p class="text-xs font-bold text-gray-500 tracking-wider">공식 파트너십 B2B 고객 관리 및 통합 문의 시스템</p>
         </div>
 
-        <!-- [알림 모듈 HTML 1/2: 종 아이콘 버튼] -->
-        <button
-          type="button"
-          id="notiBellBtn"
-          class="noti-bell-btn"
-          aria-label="최신 알림 보기"
-          aria-expanded="false"
-          aria-controls="notiPopover"
-        >
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-          </svg>
-          <span id="notiBadge" class="noti-badge">0</span>
-        </button>
-      </div>
-
-      <button type="button" class="logout-btn">로그아웃</button>
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-xl shadow-orange-950/5 border border-gray-100 text-center">
+            <div class="mb-6">
+                <span class="inline-block px-3 py-1 bg-hermes-light text-hermes text-[11px] font-bold rounded-full mb-2">권한 인증 시스템</span>
+                <p class="text-xs font-semibold text-gray-500">지정된 파트너 계정으로 로그인해 주세요.</p>
+            </div>
+            <button id="googleLoginBtn" class="w-full flex items-center justify-center gap-3 bg-white hover:bg-gray-50 text-gray-700 font-bold border border-gray-300 focus:ring-2 focus:ring-hermes/50 rounded-2xl py-3.5 px-4 transition shadow-sm hover:shadow cursor-pointer">
+                <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                </svg>
+                <span>Google 계정으로 인증 로그인</span>
+            </button>
+        </div>
     </div>
-  </aside>
 
-  <!-- ================= 우측 메인 미리보기 ================= -->
-  <main class="main-content">
-    <section class="demo-banner">
-      <p>
-        <strong>알림 팝오버 동작 확인:</strong> 좌측 하단 <strong>종 모양 아이콘</strong>을 클릭해 최신 등록·수정 내역을 확인하세요.<br />
-        우측 테스트 버튼으로 실시간 신규 알림이 들어올 때 배지 증가 및 흔들림 애니메이션도 바로 확인할 수 있습니다.
-      </p>
-      <div class="demo-controls">
-        <button type="button" class="btn-primary" id="demoPushBtn">+ 테스트 신규 알림 발생</button>
-        <button type="button" class="btn-secondary" id="demoResetBtn">안 읽음 상태 초기화</button>
-      </div>
-    </section>
+    <!-- 2. 대시보드 화면 -->
+    <div id="dashboardSection" class="hidden relative z-10 min-h-screen flex flex-col md:flex-row w-full">
+        
+        <div id="mobileOverlay" class="fixed inset-0 bg-black/50 z-30 hidden md:hidden backdrop-blur-sm transition-opacity"></div>
 
-    <section class="dashboard-grid">
-      <div class="dash-card">
-        <h3>⚡ 실시간 최신 등록 업무</h3>
-        <div class="dash-row"><span>[전체 공지] 추석연휴 클라이언트 광고 진행</span><span>2026.09.23</span></div>
-        <div class="dash-row"><span>[밀리언파이] 메타 광고 운영 로그(Log)</span><span>2026.09.22</span></div>
-        <div class="dash-row"><span>[정원용 회계사님] 메타 광고 운영 로그(Log)</span><span>2026.09.22</span></div>
-      </div>
-
-      <div class="dash-card">
-        <h3>📌 현재 진행 중인 주요 이슈</h3>
-        <div class="dash-row"><span>[심지] 심지 (권민영 +5)</span><span>2026.11.26</span></div>
-        <div class="dash-row"><span>[모찌젠 한남유성카페] 운영 log (Chung Jay)</span><span>2026.11.03</span></div>
-        <div class="dash-row"><span>[포토팟] 메타 광고 운영 로그(Log)</span><span>2026.10.06</span></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ============================================================
-       [알림 모듈 HTML 2/2: 팝오버 패널 + 상세 스케일 모달]
-       기존 프로젝트 </body> 직전에 그대로 붙여넣으시면 됩니다.
-       ============================================================ -->
-  <section id="notiPopover" class="noti-popover" role="dialog" aria-label="최신 알림 목록">
-    <header class="noti-header">
-      <div class="noti-header-top">
-        <div class="noti-title-wrap">
-          <span class="noti-title">최신 업데이트 알림</span>
-          <span id="notiUnreadPill" class="noti-unread-pill">미확인 0건</span>
+        <!-- 모바일 탑바 -->
+        <div class="md:hidden flex justify-between items-center bg-white/90 backdrop-blur-md px-4 py-3 border-b border-gray-200 sticky top-0 z-20">
+            <div id="mobileLogoBtn" class="text-lg font-black tracking-tighter cursor-pointer logo-home-btn select-none" title="파트너 통합 보드로 이동">
+                <span class="text-hermes">ADplanters</span><span class="text-gray-300 mx-1">✕</span><span class="text-noah text-xs">NOAH</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <!-- ★ [수정] 모바일 알림 종 버튼 (공통 #notifPopover 연동) -->
+                <button type="button" id="mobileNotifBellBtn" class="relative text-gray-500 hover:text-hermes text-lg focus:outline-none cursor-pointer" title="최신 업데이트 알림 보기" aria-expanded="false" aria-controls="notifPopover">
+                    <i class="fa-regular fa-bell"></i>
+                    <span id="mobileNotifBadge" class="notif-count-badge absolute -top-0.5 -right-0.5 flex items-center justify-center rounded-full bg-red-500 font-black text-white hidden z-10 border border-white">0</span>
+                </button>
+                <button id="mobileMenuBtn" class="text-gray-700 hover:text-hermes text-xl p-1.5 focus:outline-none rounded-lg hover:bg-gray-100 transition">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
         </div>
-        <div class="noti-header-actions">
-          <button type="button" id="notiMarkAllBtn" class="noti-text-btn">모두 읽음</button>
-          <button type="button" id="notiCloseBtn" class="noti-close-btn" aria-label="알림 창 닫기">✕</button>
-        </div>
-      </div>
 
-      <div class="noti-tabs" role="tablist">
-        <button type="button" class="noti-tab active" data-filter="all">전체</button>
-        <button type="button" class="noti-tab" data-filter="new">신규 등록</button>
-        <button type="button" class="noti-tab" data-filter="edit">수정·댓글</button>
-        <button type="button" class="noti-tab" data-filter="unread">안 읽음</button>
-      </div>
-    </header>
-
-    <div id="notiList" class="noti-list"></div>
-
-    <footer class="noti-footer">
-      <span class="noti-footer-hint">항목 클릭 시 읽음 처리 및 상세 요약 표시</span>
-      <button type="button" id="notiViewAllLogsBtn" class="noti-footer-link">작업 이력 전체 →</button>
-    </footer>
-  </section>
-
-  <!-- 항목 클릭 시 열리는 상세 스케일 모달 -->
-  <div id="notiModalBackdrop" class="noti-modal-backdrop" role="dialog" aria-modal="true">
-    <div class="noti-modal">
-      <div class="noti-modal-head">
-        <div>
-          <div id="modalBadges" class="noti-badges"></div>
-          <h4 id="modalTitle" class="noti-modal-title">알림 제목</h4>
-        </div>
-        <button type="button" id="modalCloseX" class="noti-close-btn" aria-label="닫기">✕</button>
-      </div>
-      <div id="modalMeta" class="noti-modal-meta"></div>
-      <div id="modalSummary" class="noti-modal-box"></div>
-      <div class="noti-modal-actions">
-        <button type="button" id="modalCloseBtn" class="btn-secondary">닫기</button>
-        <button type="button" id="modalGoBtn" class="btn-primary">해당 업무로 이동</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ============================================================
-       [알림 모듈 JS 시작] 기존 script 파일 하단에 복사 가능
-       ============================================================ -->
-  <script>
-    (function () {
-      const STORAGE_KEY = 'adp_noah_read_notification_ids_v1';
-
-      // 1) 초기 샘플 데이터 (실제 연동 시 DB/API의 최신 수정·등록 로그 배열로 교체)
-      let notifications = [
-        {
-          id: 'ntf-101',
-          type: 'comment', // 'new' | 'edit' | 'comment' | 'budget'
-          typeLabel: '새 댓글',
-          client: '심지',
-          title: '심지 [Q&A]',
-          summary: '권민영님이 새 댓글을 남겼습니다: "초반 Q&A 진단 보고서 일정 확인 부탁드립니다."',
-          actor: '권민영',
-          createdAt: '방금 전',
-          targetSection: '업무 / Q&A',
-          targetId: 'issue-simji'
-        },
-        {
-          id: 'ntf-102',
-          type: 'edit',
-          typeLabel: '내용 수정',
-          client: '모찌젠 한남유성카페',
-          title: '모찌젠 한남 유성 카페 운영 log',
-          summary: 'Chung Jay님이 보고서 본문 및 11월 광고 성과 지표를 수정했습니다.',
-          actor: 'Chung Jay',
-          createdAt: '18분 전',
-          targetSection: '업무 / Q&A',
-          targetId: 'issue-mozzizen'
-        },
-        {
-          id: 'ntf-103',
-          type: 'edit',
-          typeLabel: '첨부 추가',
-          client: '포토팟',
-          title: '포토팟_메타 광고 운영 로그(Log)',
-          summary: '마케터넥스트도어님이 [이미지 1], [이미지 2] 성과 캡처를 추가 등록했습니다.',
-          actor: '마케터넥스트도어',
-          createdAt: '1시간 전',
-          targetSection: '업무 / Q&A',
-          targetId: 'issue-photopot'
-        },
-        {
-          id: 'ntf-104',
-          type: 'new',
-          typeLabel: '신규 등록',
-          client: '전체 공지',
-          title: '추석연휴 클라이언트 광고 진행',
-          summary: '애드플랜터스*님이 연휴 기간 일예산 및 소재 운영 가이드를 신규 등록했습니다.',
-          actor: '애드플랜터스*',
-          createdAt: '3시간 전',
-          targetSection: '업무 / Q&A',
-          targetId: 'notice-chuseok'
-        },
-        {
-          id: 'ntf-105',
-          type: 'budget',
-          typeLabel: '예산 수정',
-          client: '밀리언파이',
-          title: '밀리언파이_메타 광고 월 예산 변경',
-          summary: '11월 메타 광고 집행 예산이 기존 대비 +20% 증액 수정되었습니다.',
-          actor: '애드플랜터스*',
-          createdAt: '어제 17:40',
-          targetSection: '예산 통합 관리',
-          targetId: 'budget-millionpie'
-        },
-        {
-          id: 'ntf-106',
-          type: 'new',
-          typeLabel: '신규 등록',
-          client: '정원용 회계사님',
-          title: '정원용 회계사_메타 광고 운영 로그(Log)',
-          summary: 'odd_feeling bak님이 신규 세팅 리포트 및 타겟 오디언스 로그를 등록했습니다.',
-          actor: 'odd_feeling bak',
-          createdAt: '2026.09.22',
-          targetSection: '업무 / Q&A',
-          targetId: 'issue-jung'
-        },
-        {
-          id: 'ntf-107',
-          type: 'comment',
-          typeLabel: '새 댓글',
-          client: '포토팟',
-          title: '포토팟_메타 광고 운영 로그(Log)',
-          summary: '클라이언트 측 확인 완료 댓글이 등록되었습니다.',
-          actor: '노아 담당자',
-          createdAt: '2026.09.21',
-          targetSection: '업무 / Q&A',
-          targetId: 'issue-photopot'
-        },
-        {
-          id: 'ntf-108',
-          type: 'new',
-          typeLabel: '가입 요청',
-          client: '신규 멤버',
-          title: '신규 가입 승인 대기 1건',
-          summary: '노아유니버스컴퍼니 신규 매니저 계정이 승인을 요청했습니다.',
-          actor: '시스템',
-          createdAt: '2026.09.21',
-          targetSection: '신규 가입 승인',
-          targetId: 'member-pending'
-        },
-        {
-          id: 'ntf-109',
-          type: 'edit',
-          typeLabel: '공지 수정',
-          client: '상단 공지',
-          title: '메타 광고 진행 신규 고객 안내 참고 사항',
-          summary: '정기 보고서 및 중간 보고서 작성 기준 문구가 업데이트되었습니다.',
-          actor: '애드플랜터스*',
-          createdAt: '2026.09.20',
-          targetSection: '업무 / Q&A',
-          targetId: 'top-notice'
-        },
-        {
-          id: 'ntf-110',
-          type: 'budget',
-          typeLabel: '정산 업데이트',
-          client: '모찌젠 한남유성카페',
-          title: '월간 광고비 소진율 리포트 반영',
-          summary: '예산 통합 관리 보드에 최신 소진 금액이 동기화되었습니다.',
-          actor: '시스템',
-          createdAt: '2026.09.19',
-          targetSection: '예산 통합 관리',
-          targetId: 'budget-mozzizen'
-        }
-      ];
-
-      // 2) 상태 관리
-      let currentFilter = 'all';
-      let selectedItem = null;
-      let readIds = new Set(loadReadIds());
-
-      // DOM 요소 참조
-      const bellBtn = document.getElementById('notiBellBtn');
-      const badgeEl = document.getElementById('notiBadge');
-      const popoverEl = document.getElementById('notiPopover');
-      const unreadPillEl = document.getElementById('notiUnreadPill');
-      const listEl = document.getElementById('notiList');
-      const markAllBtn = document.getElementById('notiMarkAllBtn');
-      const closeBtn = document.getElementById('notiCloseBtn');
-      const viewAllLogsBtn = document.getElementById('notiViewAllLogsBtn');
-      const tabBtns = document.querySelectorAll('.noti-tab');
-
-      // 모달 요소
-      const modalBackdrop = document.getElementById('notiModalBackdrop');
-      const modalBadges = document.getElementById('modalBadges');
-      const modalTitle = document.getElementById('modalTitle');
-      const modalMeta = document.getElementById('modalMeta');
-      const modalSummary = document.getElementById('modalSummary');
-      const modalCloseX = document.getElementById('modalCloseX');
-      const modalCloseBtn = document.getElementById('modalCloseBtn');
-      const modalGoBtn = document.getElementById('modalGoBtn');
-
-      function loadReadIds() {
-        try {
-          const saved = localStorage.getItem(STORAGE_KEY);
-          return saved ? JSON.parse(saved) : [];
-        } catch (e) {
-          return [];
-        }
-      }
-
-      function saveReadIds() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(readIds)));
-        } catch (e) {
-          // 스토리지 제한 환경 무시
-        }
-      }
-
-      function getBadgeClass(type) {
-        if (type === 'new') return 'badge-new';
-        if (type === 'edit') return 'badge-edit';
-        if (type === 'comment') return 'badge-comment';
-        return 'badge-budget';
-      }
-
-      function getUnreadCount() {
-        return notifications.filter((item) => !readIds.has(item.id)).length;
-      }
-
-      function getFilteredItems() {
-        return notifications.filter((item) => {
-          if (currentFilter === 'new') return item.type === 'new';
-          if (currentFilter === 'edit') return item.type === 'edit' || item.type === 'comment' || item.type === 'budget';
-          if (currentFilter === 'unread') return !readIds.has(item.id);
-          return true;
-        });
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&')
-          .replace(/</g, '<')
-          .replace(/>/g, '>')
-          .replace(/"/g, '"')
-          .replace(/'/g, ''');
-      }
-
-      // 3) UI 렌더링
-      function render() {
-        const unreadCount = getUnreadCount();
-
-        // 종 배지 업데이트
-        badgeEl.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
-        badgeEl.classList.toggle('is-hidden', unreadCount === 0);
-        unreadPillEl.textContent = unreadCount > 0 ? `미확인 ${unreadCount}건` : '모두 확인됨';
-
-        // 리스트 렌더링
-        const items = getFilteredItems();
-        if (items.length === 0) {
-          listEl.innerHTML = `<div class="noti-empty">표시할 최신 알림이 없습니다.</div>`;
-          return;
-        }
-
-        listEl.innerHTML = items
-          .map((item) => {
-            const isUnread = !readIds.has(item.id);
-            return `
-              <article class="noti-item ${isUnread ? 'is-unread' : ''}" data-id="${escapeHtml(item.id)}">
-                <span class="noti-dot" aria-hidden="true"></span>
-                <div class="noti-body">
-                  <div class="noti-meta-top">
-                    <div class="noti-badges">
-                      <span class="noti-type-badge ${getBadgeClass(item.type)}">${escapeHtml(item.typeLabel)}</span>
-                      <span class="noti-client-tag">${escapeHtml(item.client)}</span>
-                    </div>
-                    <span class="noti-time">${escapeHtml(item.createdAt)}</span>
-                  </div>
-                  <div class="noti-item-title">${escapeHtml(item.title)}</div>
-                  <div class="noti-item-summary">${escapeHtml(item.summary)}</div>
+        <!-- 고정 메뉴 사이드바 -->
+        <aside id="sidebar" class="w-64 bg-white/95 backdrop-blur-md border-r border-gray-200 flex-shrink-0 flex flex-col fixed inset-y-0 left-0 h-full z-40 shadow-xl md:shadow-sm transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out">
+            <div class="p-5 md:p-6 flex items-center justify-between border-b border-gray-100">
+                <div id="sidebarLogoBtn" class="text-xl font-black tracking-tighter cursor-pointer logo-home-btn select-none" title="파트너 통합 보드로 이동">
+                    <span class="text-hermes">ADplanters</span><span class="text-gray-300 mx-1">✕</span><span class="text-noah text-sm">NOAH</span>
                 </div>
-              </article>
-            `;
-          })
-          .join('');
-      }
+                <button id="closeSidebarBtn" class="md:hidden text-gray-400 hover:text-gray-600 p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            
+            <nav class="flex-1 p-4 space-y-1 overflow-y-auto" id="mainNav">
+                <a href="#" data-menu="dashboard" data-title="파트너 통합 보드" class="nav-item flex items-center gap-3 bg-hermes text-white px-4 py-3 rounded-lg font-bold shadow-md shadow-orange-200/50 transition">
+                    <i class="fa-solid fa-chart-pie w-5"></i> 파트너 통합 보드
+                </a>
+                <a href="#" data-menu="clients" data-title="클라이언트 관리" class="nav-item flex items-center gap-3 text-gray-600 hover:bg-hermes-light hover:text-hermes px-4 py-3 rounded-lg font-medium transition">
+                    <i class="fa-solid fa-address-book w-5"></i> 클라이언트 관리
+                </a>
+                <a href="#" data-menu="inquiries" data-title="업무 / Q&A" class="nav-item flex items-center gap-3 text-gray-600 hover:bg-hermes-light hover:text-hermes px-4 py-3 rounded-lg font-medium transition">
+                    <i class="fa-solid fa-list-check w-5"></i> 업무 / Q&A
+                </a>
+                <a href="#" data-menu="library" data-title="인사이트 라이브러리" class="nav-item flex items-center gap-3 text-gray-600 hover:bg-hermes-light hover:text-hermes px-4 py-3 rounded-lg font-medium transition">
+                    <i class="fa-solid fa-book-open-reader w-5"></i> 인사이트 라이브러리
+                </a>
+                
+                <div id="adminMenuSection" class="hidden mt-4 pt-4 border-t border-gray-100">
+                    <div class="text-[10px] font-black text-gray-400 mb-2 px-4 uppercase tracking-wider">Admin Only</div>
+                    <a href="#" data-menu="budget" id="menuBudget" data-title="예산 통합 관리" class="nav-item flex items-center gap-3 text-gray-600 hover:bg-hermes-light hover:text-hermes px-4 py-3 rounded-lg font-medium transition"><i class="fa-solid fa-wallet w-5"></i> 예산 통합 관리 (ADMIN)</a>
+                    <a href="#" data-menu="members" id="menuMembers" data-title="멤버 관리" class="nav-item flex items-center gap-3 text-gray-600 hover:bg-hermes-light hover:text-hermes px-4 py-3 rounded-lg font-medium transition"><i class="fa-solid fa-users-gear w-5"></i> 멤버 관리 (권한/탈퇴)</a>
+                    <a href="#" data-menu="approvals" id="menuApprovals" data-title="권한 승인 관리" class="nav-item flex items-center gap-3 text-gray-600 hover:bg-hermes-light hover:text-hermes px-4 py-3 rounded-lg font-medium transition"><i class="fa-solid fa-user-shield w-5"></i> 신규 가입 승인</a>
+                    <a href="#" data-menu="logs" id="menuLogs" data-title="접속 및 작업 이력" class="nav-item flex items-center gap-3 text-gray-600 hover:bg-hermes-light hover:text-hermes px-4 py-3 rounded-lg font-medium transition"><i class="fa-solid fa-clock-rotate-left w-5"></i> 접속 및 작업 이력</a>
+                </div>
+            </nav>
 
-      // 4) 팝오버 열기/닫기
-      function openPopover() {
-        popoverEl.classList.add('is-open');
-        bellBtn.classList.add('is-active');
-        bellBtn.setAttribute('aria-expanded', 'true');
-      }
+            <!-- ★ [수정] 좌측 하단 계정 + 알림 종 버튼 (overflow-hidden 제거 및 팝오버 외부 분리) -->
+            <div class="p-4 border-t border-gray-100 flex flex-col gap-3">
+                <div class="flex items-center justify-between px-1 relative w-full gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                        <div class="w-9 h-9 rounded-full bg-hermes-light text-hermes flex items-center justify-center text-sm font-bold flex-shrink-0"><i class="fa-solid fa-user-check"></i></div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-bold text-gray-800 truncate" id="currentUserName">사용자</p>
+                            <p class="text-[9px] text-gray-500 font-medium truncate" id="currentUserEmail">email@example.com</p>
+                            <p class="text-[10px] text-hermes font-bold truncate mt-0.5" id="currentUserRoleName">직책</p>
+                        </div>
+                    </div>
+                    <!-- PC(사이드바) 알림 종 버튼 -->
+                    <button type="button" id="notifBellBtn" class="relative text-gray-500 hover:text-hermes text-lg focus:outline-none cursor-pointer shrink-0" title="최신 업데이트 알림 보기" aria-expanded="false" aria-controls="notifPopover">
+                        <i class="fa-regular fa-bell"></i>
+                        <span id="notifBadge" class="notif-count-badge absolute -top-0.5 -right-0.5 flex items-center justify-center rounded-full bg-red-500 font-black text-white hidden z-10 border border-white">0</span>
+                    </button>
+                </div>
+                <button id="logoutBtn" class="w-full flex items-center justify-center gap-2 bg-gray-50 hover:bg-red-50 text-gray-600 hover:text-red-500 border border-gray-200 rounded-xl py-2.5 text-xs font-bold transition duration-200 shadow-sm"><i class="fa-solid fa-right-from-bracket"></i> 로그아웃</button>
+            </div>
+        </aside>
 
-      function closePopover() {
-        popoverEl.classList.remove('is-open');
-        bellBtn.classList.remove('is-active');
-        bellBtn.setAttribute('aria-expanded', 'false');
-      }
+        <!-- 메인 콘텐츠 영역 -->
+        <main class="w-full md:ml-64 md:w-[calc(100%-16rem)] flex-1 flex flex-col min-h-screen relative z-0 p-4 md:p-6 lg:p-8 min-w-0 overflow-x-hidden">
+            <header class="flex justify-between items-center mb-6 md:mb-8 bg-white/80 p-4 md:p-6 rounded-2xl border border-gray-200 shadow-sm backdrop-blur-sm w-full">
+                <div>
+                    <h1 class="text-xl md:text-2xl font-black text-gray-900" id="pageTitle">ADplanters x Noah 파트너십 관리 보드</h1>
+                    <p class="text-xs md:text-sm text-gray-500 mt-1" id="pageDesc">양사의 성공적인 프로젝트와 동반 성장을 이끄는 통합 비즈니스 협업 공간입니다.</p>
+                </div>
+            </header>
 
-      function togglePopover() {
-        if (popoverEl.classList.contains('is-open')) {
-          closePopover();
-        } else {
-          openPopover();
-        }
-      }
+            <!-- 뷰 1. 통계 -->
+            <div id="statsContainer" class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6 md:mb-8 w-full">
+                <div class="bg-white p-4 md:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between"><div><p class="text-xs font-bold text-gray-500 mb-1">총 이슈 항목</p><p class="text-xl md:text-2xl font-black text-gray-900" id="statTotal">0<span class="text-xs font-medium text-gray-500 ml-1">개</span></p></div><div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-hermes-light text-hermes flex items-center justify-center text-lg md:text-xl"><i class="fa-solid fa-building"></i></div></div>
+                <div class="bg-white p-4 md:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between"><div><p class="text-xs font-bold text-gray-500 mb-1">대기중 이슈</p><p class="text-xl md:text-2xl font-black text-red-500" id="statWait">0<span class="text-xs font-medium text-gray-500 ml-1">건</span></p></div><div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-red-50 text-red-500 flex items-center justify-center text-lg md:text-xl"><i class="fa-solid fa-circle-question"></i></div></div>
+                <div class="bg-white p-4 md:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between"><div><p class="text-xs font-bold text-gray-500 mb-1">진행중 업무</p><p class="text-xl md:text-2xl font-black text-noah" id="statIng">0<span class="text-xs font-medium text-gray-500 ml-1">건</span></p></div><div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-noah-light text-noah flex items-center justify-center text-lg md:text-xl"><i class="fa-solid fa-spinner"></i></div></div>
+                <div class="bg-white p-4 md:p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-between"><div><p class="text-xs font-bold text-gray-500 mb-1">완료 항목</p><p class="text-xl md:text-2xl font-black text-gray-900" id="statDone">0<span class="text-xs font-medium text-gray-500 ml-1">건</span></p></div><div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center text-lg md:text-xl"><i class="fa-solid fa-check-double"></i></div></div>
+            </div>
 
-      // 5) 상세 모달 열기/닫기
-      function openDetailModal(item) {
-        selectedItem = item;
-        modalBadges.innerHTML = `
-          <span class="noti-type-badge ${getBadgeClass(item.type)}">${escapeHtml(item.typeLabel)}</span>
-          <span class="noti-client-tag">${escapeHtml(item.client)}</span>
-        `;
-        modalTitle.textContent = item.title;
-        modalMeta.innerHTML = `
-          <span>작성/수정자: <strong>${escapeHtml(item.actor)}</strong></span>
-          <span>${escapeHtml(item.createdAt)} · ${escapeHtml(item.targetSection)}</span>
-        `;
-        modalSummary.textContent = item.summary;
-        modalBackdrop.classList.add('is-open');
-      }
+            <!-- 뷰 3. 업무 / Q&A (롤링 Ticker 대시보드 및 검색/상태 필터 포함) -->
+            <div id="tasksContainer" class="hidden flex-1 flex flex-col gap-6 md:gap-8 w-full min-w-0">
+                
+                <!-- 롤링 Ticker 박스 컨테이너 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+                    <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-4 relative flex flex-col h-[180px]">
+                        <div class="flex items-center gap-2 mb-2 text-sm font-black text-gray-800 border-b border-gray-100 pb-2 z-10 bg-white shrink-0">
+                            <i class="fa-solid fa-bolt text-hermes"></i> 실시간 최신 등록 업무
+                        </div>
+                        <div class="flex-1 overflow-hidden relative w-full h-[120px] z-0">
+                            <ul id="tickerLatestList" class="absolute top-0 left-0 w-full flex flex-col m-0 p-0 text-xs transition-transform duration-500 ease-in-out">
+                                <li class="h-[40px] flex items-center text-gray-400 font-normal px-2">불러오는 중...</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-4 relative flex flex-col h-[180px]">
+                        <div class="flex items-center gap-2 mb-2 text-sm font-black text-gray-800 border-b border-gray-100 pb-2 z-10 bg-white shrink-0">
+                            <i class="fa-solid fa-spinner animate-spin text-noah"></i> 현재 진행 중인 주요 이슈
+                        </div>
+                        <div class="flex-1 overflow-hidden relative w-full h-[120px] z-0">
+                            <ul id="tickerProgressList" class="absolute top-0 left-0 w-full flex flex-col m-0 p-0 text-xs transition-transform duration-500 ease-in-out">
+                                <li class="h-[40px] flex items-center text-gray-400 font-normal px-2">불러오는 중...</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
 
-      function closeDetailModal() {
-        modalBackdrop.classList.remove('is-open');
-      }
+                <!-- 기존 게시판 테이블 레이아웃 + 검색 및 상태 필터 추가 -->
+                <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden flex-1 w-full min-w-0 mt-2">
+                    <div class="p-4 md:p-5 border-b border-gray-100 flex justify-between items-center bg-white flex-wrap gap-3 rounded-t-2xl">
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <h2 class="font-bold text-sm md:text-base text-gray-800"><i class="fa-solid fa-table-list text-hermes mr-2"></i> 업무 / Q&A</h2>
+                            
+                            <!-- 검색 대상, 키워드, 상태 필터 제어 영역 -->
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <select id="taskSearchTarget" class="text-xs border border-gray-300 rounded-xl px-2.5 py-1.5 outline-none focus:border-hermes bg-white font-bold cursor-pointer">
+                                    <option value="all">전체 (클라이언트+제목)</option>
+                                    <option value="client">클라이언트명</option>
+                                    <option value="title">게시글 제목</option>
+                                </select>
+                                <div class="relative">
+                                    <input type="text" id="taskSearchKeyword" placeholder="검색어 입력..." class="text-xs border border-gray-300 rounded-xl pl-8 pr-3 py-1.5 outline-none focus:border-hermes bg-white w-36 sm:w-48 font-medium">
+                                    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                                </div>
+                                <select id="taskStatusFilter" class="text-xs border border-gray-300 rounded-xl px-2.5 py-1.5 outline-none focus:border-hermes bg-white font-bold cursor-pointer">
+                                    <option value="all">전체 상태</option>
+                                    <option value="답변대기">답변대기</option>
+                                    <option value="진행중">진행중</option>
+                                    <option value="처리완료">처리완료</option>
+                                    <option value="보류">보류</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="openModalBtn" type="button" class="bg-hermes hover:bg-hermes-hover text-white text-xs font-bold px-3 py-2 md:px-4 md:py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5 shrink-0 cursor-pointer"><i class="fa-solid fa-plus"></i> <span class="inline">신규 이슈 등록</span></button>
+                    </div>
+                    <div class="w-full overflow-x-auto p-1 sm:p-2 pb-6">
+                        <table class="w-full text-left border-collapse min-w-[700px]">
+                            <thead>
+                                <tr class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-200 break-keep sticky top-0 bg-gray-50 z-10">
+                                    <th class="p-3 md:p-4 font-bold whitespace-nowrap">등록일</th>
+                                    <th class="p-3 md:p-4 font-bold text-center whitespace-nowrap">상태</th>
+                                    <th class="p-3 md:p-4 font-bold whitespace-nowrap">클라이언트</th>
+                                    <th class="p-3 md:p-4 font-bold whitespace-nowrap">구분</th>
+                                    <th class="p-3 md:p-4 font-bold whitespace-nowrap">제목 (클릭 시 상세 보기 및 댓글)</th>
+                                    <th class="p-3 md:p-4 font-bold whitespace-nowrap">첨부파일</th>
+                                    <th class="p-3 md:p-4 font-bold whitespace-nowrap">작성자 / 담당자</th>
+                                    <th class="p-3 md:p-4 font-bold text-center whitespace-nowrap admin-only-col">관리(ADMIN)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="boardTable" class="text-sm divide-y divide-gray-100"></tbody>
+                        </table>
+                    </div>
+                    <div id="emptyState" class="hidden py-12 md:py-16 text-center flex-col items-center justify-center"><i class="fa-solid fa-folder-open text-3xl md:text-4xl text-gray-300 mb-3"></i><p class="text-gray-500 font-medium text-xs md:text-sm">조건에 일치하는 데이터가 없습니다.</p></div>
+                </div>
+            </div>
 
-      // 6) 이벤트 바인딩
-      bellBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        togglePopover();
-      });
+            <!-- 뷰 2. 클라이언트 관리 리스트 -->
+            <div id="clientsContainer" class="hidden bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden flex-1 mb-6 md:mb-8 w-full min-w-0 flex flex-col">
+                <div class="p-4 md:p-5 border-b border-gray-100 flex justify-between items-center bg-white flex-wrap gap-2 shrink-0">
+                    <h2 class="font-bold text-sm md:text-base text-gray-800"><i class="fa-solid fa-address-book text-hermes mr-2"></i> 클라이언트 리스트</h2>
+                    <button id="openClientModalBtn" type="button" class="bg-hermes hover:bg-hermes-hover text-white text-xs font-bold px-3 py-2 md:px-4 md:py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-plus"></i> <span class="inline">신규 클라이언트 추가</span></button>
+                </div>
+                <div class="w-full overflow-x-auto flex-1 p-1 sm:p-2 pb-4">
+                    <table class="w-full text-left border-collapse min-w-[950px]">
+                        <thead>
+                            <tr class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-200">
+                                <th class="p-3 md:p-4 font-bold whitespace-nowrap">상호명</th>
+                                <th class="p-3 md:p-4 font-bold">URL (홈/인스타)</th>
+                                <th class="p-3 md:p-4 font-bold">메타광고 계정 (ID/PW)</th>
+                                <th class="p-3 md:p-4 font-bold min-w-[150px]">담당자 추가정보(메모)</th>
+                                <th class="p-3 md:p-4 font-bold min-w-[200px] text-yellow-700">기타(Admin 메모)</th>
+                                <th class="p-3 md:p-4 font-bold">작업/광고 시작일</th>
+                                <th class="p-3 md:p-4 font-bold">등록자</th>
+                                <th class="p-3 md:p-4 font-bold">연결된 담당자</th>
+                                <th class="p-3 md:p-4 font-bold text-center admin-only-col whitespace-nowrap">관리(ADMIN)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientsTable" class="text-sm divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+                <div id="emptyClients" class="hidden py-12 md:py-16 text-center flex-col items-center justify-center"><i class="fa-solid fa-folder-open text-3xl md:text-4xl text-gray-300 mb-3"></i><p class="text-gray-500 font-medium text-xs md:text-sm">조회 가능한 클라이언트 데이터가 없습니다.</p></div>
+                <div id="clientPagination" class="flex justify-center items-center gap-2 p-4 border-t border-gray-100 hidden mt-auto shrink-0"></div>
+            </div>
 
-      closeBtn.addEventListener('click', closePopover);
+            <!-- 뷰 4. 인사이트 라이브러리 컨테이너 -->
+            <div id="libraryContainer" class="hidden flex-1 mb-6 md:mb-8 animate-fade-in w-full">
+                <div class="flex flex-col sm:flex-row justify-between sm:items-end gap-4 mb-6">
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-black text-gray-900"><i class="fa-solid fa-book-open-reader text-hermes mr-2"></i> 인사이트 라이브러리</h2>
+                        <p class="text-xs text-gray-500 mt-1.5 font-medium">성공적인 비즈니스를 위한 전문 마케팅 가이드와 리소스를 제공합니다.</p>
+                    </div>
+                    <button id="openLibraryModalBtn" type="button" class="admin-only-col hidden bg-hermes hover:bg-hermes-hover text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5 self-start sm:self-auto shrink-0">
+                        <i class="fa-solid fa-plus"></i> 콘텐츠 작성 (ADMIN)
+                    </button>
+                </div>
+                <div id="libraryGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 w-full"></div>
+            </div>
 
-      markAllBtn.addEventListener('click', () => {
-        notifications.forEach((item) => readIds.add(item.id));
-        saveReadIds();
-        render();
-      });
+            <!-- 뷰 5. 예산 통합 관리 대시보드 (어드민 전용 뷰) -->
+            <div id="budgetContainer" class="hidden flex-1 mb-6 md:mb-8 w-full min-w-0">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-black text-gray-900"><i class="fa-solid fa-wallet text-hermes mr-2"></i> 클라이언트 예산 통합 관리</h2>
+                        <p class="text-xs text-gray-500 mt-1 font-medium">전체 클라이언트의 기본 계약 예산, 추가 충전액 및 충전대기 금액을 실시간으로 추적합니다.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm"><span class="text-xs font-bold text-gray-400 uppercase">전체 기본 계약 예산</span><div id="kpiTotalBudget" class="text-xl md:text-2xl font-black text-gray-900 mt-1">0원</div></div>
+                    <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm"><span class="text-xs font-bold text-gray-400 uppercase">전체 누적 충전 예산</span><div id="kpiRechargedBudget" class="text-xl md:text-2xl font-black text-blue-600 mt-1">0원</div></div>
+                    <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm"><span class="text-xs font-bold text-gray-400 uppercase">전체 총 충전금액</span><div id="kpiSpentBudget" class="text-xl md:text-2xl font-black text-amber-600 mt-1">0원</div></div>
+                    <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm"><span class="text-xs font-bold text-gray-400 uppercase">전체 총 충전대기</span><div id="kpiRemainingBudget" class="text-xl md:text-2xl font-black text-hermes mt-1">0원</div></div>
+                </div>
+                <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+                    <div class="p-4 md:p-5 border-b border-gray-100 bg-white flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="font-bold text-sm md:text-base text-gray-800"><i class="fa-solid fa-list text-hermes mr-2"></i> 클라이언트별 예산 현황 리스트</h3>
+                        <div class="flex items-center gap-3 text-[11px] font-bold text-gray-500">
+                            <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-sm" style="background: rgba(100, 116, 139, 0.28); border-left: 2px solid #64748b;"></span>기간/수동 마감</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-sm" style="background: rgba(239, 68, 68, 0.18); border-left: 2px solid #ef4444;"></span>예산 충전완료</span>
+                        </div>
+                    </div>
+                    <div class="w-full overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[850px]">
+                            <thead>
+                                <tr class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-200">
+                                    <th class="p-3 md:p-4 font-bold">클라이언트명</th>
+                                    <th class="p-3 md:p-4 font-bold">기본 계약 예산</th>
+                                    <th class="p-3 md:p-4 font-bold">누적 충전액</th>
+                                    <th class="p-3 md:p-4 font-bold">충전금액</th>
+                                    <th class="p-3 md:p-4 font-bold">충전대기</th>
+                                    <th class="p-3 md:p-4 font-bold text-blue-600">계약 기간/마감일</th>
+                                    <th class="p-3 md:p-4 font-bold">소진율(%)</th>
+                                    <th class="p-3 md:p-4 font-bold min-w-[200px] text-yellow-700">기타(메모)</th>
+                                    <th class="p-3 md:p-4 font-bold text-center whitespace-nowrap">예산 수정 / 마감</th>
+                                </tr>
+                            </thead>
+                            <tbody id="budgetTable" class="text-sm divide-y divide-gray-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
 
-      tabBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          tabBtns.forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          currentFilter = btn.dataset.filter;
-          render();
-        });
-      });
+            <!-- 뷰 6. 멤버 및 권한 관리 (어드민 전용) -->
+            <div id="membersContainer" class="hidden bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden flex-1 mb-6 md:mb-8 w-full min-w-0">
+                <div class="p-4 md:p-5 border-b border-gray-100 bg-white">
+                    <h2 class="font-bold text-sm md:text-base text-gray-800"><i class="fa-solid fa-users-gear text-hermes mr-2"></i> 전체 멤버 및 권한 관리</h2>
+                </div>
+                <div class="w-full overflow-x-auto max-h-[70vh] overflow-y-auto">
+                    <table class="w-full text-left border-collapse whitespace-nowrap">
+                        <thead>
+                            <tr class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-200 sticky top-0 bg-gray-50 z-10">
+                                <th class="p-3 md:p-4 font-bold">이름</th>
+                                <th class="p-3 md:p-4 font-bold">이메일 계정</th>
+                                <th class="p-3 md:p-4 font-bold">상태</th>
+                                <th class="p-3 md:p-4 font-bold">권한(Role) 수정</th>
+                                <th class="p-3 md:p-4 font-bold text-center">저장</th>
+                                <th class="p-3 md:p-4 font-bold text-center">탈퇴처리</th>
+                            </tr>
+                        </thead>
+                        <tbody id="membersTable" class="text-sm divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+            </div>
 
-      listEl.addEventListener('click', (e) => {
-        const card = e.target.closest('.noti-item');
-        if (!card) return;
-        const id = card.dataset.id;
-        const target = notifications.find((n) => n.id === id);
-        if (!target) return;
+            <!-- 뷰 7. 신규 가입 승인 대기 목록 (어드민 전용) -->
+            <div id="approvalsContainer" class="hidden bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden flex-1 mb-6 md:mb-8 w-full min-w-0">
+                <div class="p-4 md:p-5 border-b border-gray-100 bg-white">
+                    <h2 class="font-bold text-sm md:text-base text-gray-800"><i class="fa-solid fa-user-shield text-hermes mr-2"></i> 신규 가입 승인 대기 목록</h2>
+                </div>
+                <div class="w-full overflow-x-auto">
+                    <table class="w-full text-left border-collapse table-auto sm:table-fixed">
+                        <thead>
+                            <tr class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-200">
+                                <th class="p-3 md:p-4 font-bold w-1/4 sm:w-1/5 whitespace-nowrap">이름</th>
+                                <th class="p-3 md:p-4 font-bold w-1/3 sm:w-2/5 whitespace-nowrap">이메일</th>
+                                <th class="p-3 md:p-4 font-bold w-1/4 sm:w-1/4 whitespace-nowrap">역할 지정</th>
+                                <th class="p-3 md:p-4 font-bold text-center w-1/6 sm:w-1/5 whitespace-nowrap">승인 처리</th>
+                            </tr>
+                        </thead>
+                        <tbody id="approvalsTable" class="text-sm divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+                <div id="emptyApprovals" class="hidden py-12 md:py-16 text-center flex-col items-center justify-center"><i class="fa-solid fa-user-check text-3xl md:text-4xl text-gray-300 mb-3"></i><p class="text-gray-500 font-medium text-xs md:text-sm">가입 대기 중인 유저가 없습니다.</p></div>
+            </div>
 
-        // 읽음 처리 후 상세 요약 모달 오픈
-        readIds.add(id);
-        saveReadIds();
-        render();
-        openDetailModal(target);
-      });
+            <!-- 뷰 8. 접속 및 작업 이력 로그 (어드민 전용) -->
+            <div id="logsContainer" class="hidden bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden flex-1 mb-6 md:mb-8 w-full min-w-0">
+                <div class="p-4 md:p-5 border-b border-gray-100 flex justify-between items-center bg-white flex-wrap gap-3">
+                    <h2 class="font-bold text-sm md:text-base text-gray-800"><i class="fa-solid fa-clock-rotate-left text-hermes mr-2"></i> 시스템 접속 및 작업 이력</h2>
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs font-bold text-gray-500">작업자 필터:</label>
+                        <select id="logUserFilter" class="text-xs border border-gray-300 rounded-lg p-1.5 focus:border-hermes outline-none cursor-pointer"><option value="all">전체 기록 보기</option></select>
+                    </div>
+                </div>
+                <div class="w-full overflow-x-auto max-h-[70vh] overflow-y-auto">
+                    <table class="w-full text-left border-collapse whitespace-nowrap md:whitespace-normal">
+                        <thead>
+                            <tr class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-200 sticky top-0 bg-gray-50 z-10">
+                                <th class="p-3 md:p-4 font-bold w-1/6">발생 일시</th>
+                                <th class="p-3 md:p-4 font-bold w-1/5">작업자 (이름/계정)</th>
+                                <th class="p-3 md:p-4 font-bold w-1/6">IP 주소</th>
+                                <th class="p-3 md:p-4 font-bold w-1/6">활동 구분</th>
+                                <th class="p-3 md:p-4 font-bold w-[30%]">상세 내용</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTable" class="text-sm divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+                <div id="emptyLogs" class="hidden py-12 md:py-16 text-center flex-col items-center justify-center">
+                    <i class="fa-solid fa-folder-open text-3xl md:text-4xl text-gray-300 mb-3"></i><p class="text-gray-500 font-medium text-xs md:text-sm">기록된 이력이 없습니다.</p>
+                </div>
+            </div>
+        </main>
+    </div>
 
-      // [연동 포인트] 실제 페이지의 상세 모달/탭 이동 함수로 연결하세요
-      modalGoBtn.addEventListener('click', () => {
-        if (selectedItem) {
-          alert(`[이동 연동 포인트]\n섹션: ${selectedItem.targetSection}\n대상 ID: ${selectedItem.targetId}`);
-        }
-        closeDetailModal();
-        closePopover();
-      });
+    <!-- ★ [신규 추가] PC/모바일 공용 최신 알림 팝오버 (사이드바 바깥 최상위 레이어) -->
+    <section id="notifPopover" role="dialog" aria-label="최신 업무 업데이트 알림">
+        <div class="notif-popover-header">
+            <div class="flex items-center justify-between gap-2 mb-2.5 relative z-10">
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-black text-gray-900 tracking-tight">
+                        <i class="fa-solid fa-bell text-hermes mr-1"></i>최신 업데이트 알림
+                    </span>
+                    <span id="notifUnreadPill" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-hermes-light text-hermes">미확인 0건</span>
+                </div>
+                <div class="flex items-center gap-1">
+                    <button type="button" id="notifMarkAllReadBtn" class="text-[11px] font-bold text-gray-500 hover:text-hermes hover:bg-orange-50 px-2 py-1 rounded-lg transition cursor-pointer">모두 읽음</button>
+                    <button type="button" id="closeNotifBtn" class="text-gray-400 hover:text-gray-800 hover:bg-gray-100 w-7 h-7 rounded-lg flex items-center justify-center transition cursor-pointer" title="알림 창 닫기">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto relative z-10" id="notifFilterTabs">
+                <button type="button" class="notif-filter-tab active" data-filter="all">전체</button>
+                <button type="button" class="notif-filter-tab" data-filter="new">신규 등록</button>
+                <button type="button" class="notif-filter-tab" data-filter="update">수정·댓글</button>
+                <button type="button" class="notif-filter-tab" data-filter="mine">내 담당·멘션</button>
+                <button type="button" class="notif-filter-tab" data-filter="unread">안 읽음</button>
+            </div>
+        </div>
+        <div id="notifList" class="flex-1 overflow-y-auto p-2 flex flex-col gap-1 bg-white">
+            <div class="py-10 text-center text-gray-400 text-xs">알림을 불러오는 중입니다...</div>
+        </div>
+        <div class="px-4 py-2.5 border-t border-gray-100 bg-gray-50/80 flex items-center justify-between shrink-0">
+            <span class="text-[10px] text-gray-400 font-medium">클릭 시 읽음 처리 및 해당 업무 바로 열기</span>
+            <button type="button" id="notifGoLogsBtn" class="admin-only-col hidden text-[11px] font-extrabold text-hermes hover:underline cursor-pointer">
+                전체 작업 이력 <i class="fa-solid fa-arrow-right text-[9px] ml-0.5"></i>
+            </button>
+        </div>
+    </section>
 
-      viewAllLogsBtn.addEventListener('click', () => {
-        alert('[이동 연동 포인트] 좌측 메뉴의 "접속 및 작업 이력" 탭으로 이동합니다.');
-        closePopover();
-      });
+    <!-- 신규 클라이언트 등록 모달 (인스타그램 계정 ID/PW 필드 통합) -->
+    <div id="clientModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-xl p-5 md:p-6 shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-5 border-b pb-3"><h3 class="text-base md:text-lg font-bold text-gray-900"><i class="fa-solid fa-address-card text-hermes mr-2"></i> 신규 클라이언트 DB 등록</h3><button id="closeClientModalBtn" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-xl"></i></button></div>
+            <form id="clientForm" class="space-y-4">
+                <div><label class="block text-xs font-bold text-gray-700 mb-1">1. 상호명 (필수)</label><input type="text" id="c_name" required class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <div><label class="block text-xs font-bold text-gray-700 mb-1">2. 홈페이지 URL</label><input type="url" id="c_homeUrl" placeholder="https://" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none"></div>
+                    <div><label class="block text-xs font-bold text-gray-700 mb-1">3. 인스타그램 URL</label><input type="url" id="c_instaUrl" placeholder="https://instagram.com/" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <div><label class="block text-xs font-bold text-gray-700 mb-1">4. 메타광고계정 ID</label><input type="text" id="c_metaId" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none"></div>
+                    <div><label class="block text-xs font-bold text-gray-700 mb-1">5. 메타광고계정 PW</label><input type="text" id="c_metaPw" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <div><label class="block text-xs font-bold text-gray-700 mb-1">6. 인스타그램 계정 ID</label><input type="text" id="c_instaId" placeholder="인스타 계정 ID" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none"></div>
+                    <div><label class="block text-xs font-bold text-gray-700 mb-1">7. 인스타그램 계정 PW</label><input type="text" id="c_instaPw" placeholder="인스타 계정 PW" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none"></div>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 p-3 bg-gray-50 rounded-xl border border-gray-200 mt-2">
+                    <div class="col-span-1 sm:col-span-2 text-[11px] font-black text-gray-600 border-b border-gray-200 pb-1 mb-1">8. 담당자 추가 정보 및 메모</div>
+                    <div><label class="block text-[10px] font-bold text-gray-600 mb-1">메타 연결 이메일</label><input type="email" id="c_metaEmail" placeholder="example@email.com" class="w-full text-xs border border-gray-300 rounded-md p-2 focus:border-hermes outline-none"></div>
+                    <div><label class="block text-[10px] font-bold text-gray-600 mb-1">인증용 폰번호</label><input type="text" id="c_metaPhone" placeholder="010-0000-0000" class="w-full text-xs border border-gray-300 rounded-md p-2 focus:border-hermes outline-none"></div>
+                    <div class="col-span-1 sm:col-span-2"><label class="block text-[10px] font-bold text-gray-600 mb-1">특이사항 (메모)</label><input type="text" id="c_memo" placeholder="기타 전달사항" class="w-full text-xs border border-gray-300 rounded-md p-2 focus:border-hermes outline-none"></div>
+                </div>
 
-      modalCloseX.addEventListener('click', closeDetailModal);
-      modalCloseBtn.addEventListener('click', closeDetailModal);
-      modalBackdrop.addEventListener('click', (e) => {
-        if (e.target === modalBackdrop) closeDetailModal();
-      });
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mt-2">
+                    <div><label class="block text-xs font-bold text-gray-700 mb-1">9. 인스타 기술작업 시작일</label><input type="date" id="c_instaDate" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none"></div>
+                    <div><label class="block text-xs font-bold text-gray-700 mb-1">10. 메타 광고 시작 예정일</label><input type="date" id="c_metaDate" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none"></div>
+                </div>
+                
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">11. 계약 기간/마감일</label>
+                    <input type="text" id="c_contractPeriod" placeholder="예: 2024.01.01 ~ 2024.12.31" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none">
+                </div>
 
-      // 바깥 영역 클릭 및 ESC 닫기
-      document.addEventListener('click', (e) => {
-        if (
-          popoverEl.classList.contains('is-open') &&
-          !popoverEl.contains(e.target) &&
-          !bellBtn.contains(e.target) &&
-          !modalBackdrop.contains(e.target)
-        ) {
-          closePopover();
-        }
-      });
+                <div><label class="block text-xs font-bold text-gray-700 mb-1">12. 등록자 (자동입력 및 자동 배정)</label><input type="text" id="c_registerName" readonly class="w-full text-sm bg-gray-50 border border-gray-200 text-gray-500 rounded-lg p-2.5 outline-none font-bold"></div>
+                <div class="flex justify-end gap-2 pt-4 border-t mt-5"><button type="button" id="cancelClientBtn" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl text-xs font-bold">취소</button><button type="submit" class="px-5 py-2 bg-hermes hover:bg-hermes-hover text-white rounded-xl text-xs font-bold shadow-md">클라이언트 등록</button></div>
+            </form>
+        </div>
+    </div>
 
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          if (modalBackdrop.classList.contains('is-open')) {
-            closeDetailModal();
-          } else if (popoverEl.classList.contains('is-open')) {
-            closePopover();
-          }
-        }
-      });
+    <!-- 클라이언트 수정 모달 (인스타그램 계정 ID/PW 필드 통합) -->
+    <div id="editClientModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-xl p-5 md:p-6 shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-5 border-b pb-3"><h3 class="text-base md:text-lg font-bold text-gray-900"><i class="fa-solid fa-pen-to-square text-blue-600 mr-2"></i> 클라이언트 정보 수정</h3><button id="closeEditClientModalBtn" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-xl"></i></button></div>
+            <form id="editClientForm" class="space-y-4">
+                <div><label class="block text-xs font-bold text-gray-700 mb-1">1. 상호명 (필수)</label><input type="text" id="edit_c_name" required class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none"></div>
+                
+                <div id="editClientManagerArea" class="col-span-1 sm:col-span-2">
+                    <label class="block text-xs font-bold text-gray-700 mb-1">
+                        <i class="fa-solid fa-user-gear text-blue-600 mr-1"></i> 담당자 연결 (다중 선택 가능)
+                    </label>
+                    <div id="editClientManagerList" class="flex flex-col gap-1.5 max-h-36 overflow-y-auto p-2 bg-blue-50/30 border border-blue-200 rounded-lg">
+                    </div>
+                </div>
 
-      // 7) 외부(기존 DB/Firebase/Supabase) 연동용 전역 API 노출
-      window.NotificationCenter = {
-        // DB에서 받아온 최신 알림 배열 전체 교체
-        setItems(newArray) {
-          notifications = Array.isArray(newArray) ? newArray : [];
-          render();
-        },
-        // 실시간 신규 등록/수정 발생 시 최상단에 1건 추가
-        pushItem(item) {
-          notifications.unshift(item);
-          bellBtn.classList.remove('ringing');
-          void bellBtn.offsetWidth; // 애니메이션 리트리거
-          bellBtn.classList.add('ringing');
-          render();
-        },
-        // 읽음 기록 초기화
-        resetReadState() {
-          readIds.clear();
-          saveReadIds();
-          render();
-        }
-      };
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <div><label class="block text-xs font-bold text-gray-700 mb-1">2. 홈페이지 URL</label><input type="url" id="edit_c_homeUrl" placeholder="https://" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none"></div>
+                    <div><label class="block text-xs font-bold text-gray-700 mb-1">3. 인스타그램 URL</label><input type="url" id="edit_c_instaUrl" placeholder="https://instagram.com/" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <div><label class="block text-xs font-bold text-gray-700 mb-1">4. 메타광고계정 ID</label><input type="text" id="edit_c_metaId" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none"></div>
+                    <div><label class="block text-xs font-bold text-gray-700 mb-1">5. 메타광고계정 PW</label><input type="text" id="edit_c_metaPw" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <div><label class="block text-xs font-bold text-gray-700 mb-1">6. 인스타그램 계정 ID</label><input type="text" id="edit_c_instaId" placeholder="인스타 계정 ID" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none"></div>
+                    <div><label class="block text-xs font-bold text-gray-700 mb-1">7. 인스타그램 계정 PW</label><input type="text" id="edit_c_instaPw" placeholder="인스타 계정 PW" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none"></div>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 p-3 bg-gray-50 rounded-xl border border-gray-200 mt-2">
+                    <div class="col-span-1 sm:col-span-2 text-[11px] font-black text-gray-600 border-b border-gray-200 pb-1 mb-1">8. 담당자 추가 정보 및 메모</div>
+                    <div><label class="block text-[10px] font-bold text-gray-600 mb-1">메타 연결 이메일</label><input type="email" id="edit_c_metaEmail" class="w-full text-xs border border-gray-300 rounded-md p-2 focus:border-hermes outline-none"></div>
+                    <div><label class="block text-[10px] font-bold text-gray-600 mb-1">인증용 폰번호</label><input type="text" id="edit_c_metaPhone" class="w-full text-xs border border-gray-300 rounded-md p-2 focus:border-hermes outline-none"></div>
+                    <div class="col-span-1 sm:col-span-2"><label class="block text-[10px] font-bold text-gray-600 mb-1">특이사항 (메모)</label><input type="text" id="edit_c_memo" class="w-full text-xs border border-gray-300 rounded-md p-2 focus:border-hermes outline-none"></div>
+                </div>
 
-      // 초기 렌더링
-      render();
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <div><label class="block text-xs font-bold text-gray-700 mb-1">9. 인스타 기술작업 시작일</label><input type="date" id="edit_c_instaDate" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none"></div>
+                    <div><label class="block text-xs font-bold text-gray-700 mb-1">10. 메타 광고 시작 예정일</label><input type="date" id="edit_c_metaDate" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none"></div>
+                </div>
+                
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">11. 계약 기간/마감일</label>
+                    <input type="text" id="edit_c_contractPeriod" placeholder="예: 2024.01.01 ~ 2024.12.31" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none">
+                </div>
 
-      // 데모 테스트 버튼 연결 (실제 배포 시 제거 가능)
-      const demoPushBtn = document.getElementById('demoPushBtn');
-      const demoResetBtn = document.getElementById('demoResetBtn');
+                <div class="flex justify-end gap-2 pt-4 border-t mt-5"><button type="button" id="cancelEditClientBtn" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl text-xs font-bold">취소</button><button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md">수정사항 저장</button></div>
+            </form>
+        </div>
+    </div>
 
-      if (demoPushBtn) {
-        demoPushBtn.addEventListener('click', () => {
-          window.NotificationCenter.pushItem({
-            id: 'ntf-' + Date.now(),
-            type: 'new',
-            typeLabel: '신규 등록',
-            client: '심지',
-            title: '심지_12월 메타 광고 소재 교체 요청',
-            summary: '신규 배너 3종 교체 및 타겟 단가 조정 요청이 방금 등록되었습니다.',
-            actor: '권민영',
-            createdAt: '방금 전',
-            targetSection: '업무 / Q&A',
-            targetId: 'issue-new-' + Date.now()
-          });
-        });
-      }
+    <!-- 어드민 전용 예산 직접 수정 모달 -->
+    <div id="budgetEditModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md p-5 md:p-6 shadow-2xl border border-blue-200">
+            <div class="flex justify-between items-center mb-4 border-b pb-3">
+                <h3 class="text-base md:text-lg font-bold text-gray-900"><i class="fa-solid fa-coins text-blue-600 mr-2"></i> 예산 정보 수정</h3>
+                <button id="closeBudgetEditModalBtn" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="budgetEditForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">대상 클라이언트</label>
+                    <div id="budgetEditClientTitle" class="text-sm font-black text-gray-900 bg-gray-50 p-2.5 rounded-lg border border-gray-200">클라이언트명</div>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-700 mb-1">기본 계약 총 예산 (원)</label>
+                    <input type="number" id="edit_b_total" required placeholder="0" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-blue-500 outline-none font-bold">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-700 mb-1">누적 충전 예산 (원)</label>
+                    <input type="number" id="edit_b_recharge" required placeholder="0" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-blue-500 outline-none font-bold text-blue-600">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-700 mb-1">충전금액 (원)</label>
+                    <input type="number" id="edit_b_used" required placeholder="0" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-blue-500 outline-none font-bold text-red-500">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-700 mb-1">계약 기간/마감일</label>
+                    <input type="text" id="edit_b_contract" placeholder="예: 2024.01.01 ~ 2024.12.31" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-blue-500 outline-none font-bold">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-gray-700 mb-1">기타 (메모) - <span class="text-blue-500">전체 계정에 노출됩니다.</span></label>
+                    <textarea id="edit_b_memo" rows="3" placeholder="기타 특이사항 및 메모 입력" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-blue-500 outline-none resize-none font-medium"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 border-t pt-4">
+                    <button type="button" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl text-xs font-bold" onclick="document.getElementById('budgetEditModal').classList.add('hidden')">취소</button>
+                    <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md">저장</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-      if (demoResetBtn) {
-        demoResetBtn.addEventListener('click', () => {
-          window.NotificationCenter.resetReadState();
-        });
-      }
-    })();
-  </script>
+    <!-- 담당자 배정 모달 -->
+    <div id="assignModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-5 md:p-6 shadow-2xl border border-gray-100">
+            <div class="flex justify-between items-center mb-4 border-b pb-3"><h3 class="text-base md:text-lg font-bold text-gray-900"><i class="fa-solid fa-users text-hermes mr-2"></i> 담당자 다중 연결</h3><button id="closeAssignModalBtn" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-xl"></i></button></div>
+            <p class="text-xs text-gray-500 mb-4">해당 클라이언트를 전담할 인원을 선택하세요.</p>
+            <div id="managerCheckboxList" class="flex flex-col gap-2 mb-5 max-h-48 overflow-y-auto p-2 bg-gray-50 rounded-lg border border-gray-100"></div>
+            <div class="flex justify-end gap-2 border-t pt-4"><button type="button" id="cancelAssignBtn" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl text-xs font-bold">취소</button><button type="button" id="saveAssignBtn" class="px-5 py-2 bg-adplanters hover:bg-black text-white rounded-xl text-xs font-bold shadow-md">배정 완료</button></div>
+        </div>
+    </div>
+
+    <!-- 신규 이슈 등록 모달 -->
+    <div id="createModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-lg p-5 md:p-6 shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-5 border-b pb-3">
+                <h3 class="text-base md:text-lg font-bold text-gray-900"><i class="fa-solid fa-pen-to-square text-hermes mr-2"></i> 신규 업무 이슈 / Q&A 등록</h3>
+                <button id="closeModalBtn" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="taskForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">클라이언트명 (등록된 클라이언트 자동 연동)</label>
+                    <select id="inputClient" required class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none bg-white font-bold cursor-pointer">
+                        <option value="">클라이언트를 선택하세요</option>
+                    </select>
+                    <div id="createClientBudgetInfo" class="mt-1.5 p-2 bg-gray-50 border border-gray-100 rounded-lg text-[11px] text-gray-500 hidden"></div>
+                </div>
+
+                <div id="assignManagerArea" class="hidden">
+                    <label class="block text-xs font-bold text-gray-700 mb-1">
+                        <i class="fa-solid fa-user-gear text-hermes mr-1"></i> 담당자 지정 (최상위 관리자 전용 / 다중 선택 가능)
+                    </label>
+                    <div id="createAssignManagerList" class="flex flex-col gap-2 max-h-32 overflow-y-auto p-2 bg-orange-50/30 border border-orange-200 rounded-lg">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">분류</label>
+                        <select id="inputType" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none">
+                            <option value="보고서">보고서</option>
+                            <option value="Q&A">Q&A</option>
+                            <option value="콘텐츠">콘텐츠</option>
+                            <option value="기타">기타</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">소속 구문</label>
+                        <select id="inputAgency" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none">
+                            <option value="noah">노아유니버스</option>
+                            <option value="adplanters">애드플랜터스</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">제목</label>
+                    <input type="text" id="inputTitle" required placeholder="문의 및 이슈 제목을 입력하세요" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">상세 내용</label>
+                    <textarea id="inputContent" rows="4" placeholder="상세 문의 및 요구사항을 작성해 주세요." class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none resize-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">
+                        <i class="fa-solid fa-paperclip text-hermes mr-1"></i> 파일 첨부 (파일당 1MB 미만, 다중 선택 가능)
+                    </label>
+                    <input type="file" id="inputFile" multiple class="w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-hermes-light file:text-hermes hover:file:bg-orange-200 cursor-pointer border border-gray-200 rounded-lg p-1.5">
+                    <p class="text-[10px] text-gray-400 mt-1">* 참고용 시안, 기획서 등 1MB 미만 파일들을 다중 선택(Ctrl/Shift)하여 첨부할 수 있습니다.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">작성자 (자동입력)</label>
+                        <input type="text" id="inputStaff" readonly class="w-full text-sm bg-gray-50 border border-gray-200 text-gray-500 rounded-lg p-2.5 outline-none font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">상태</label>
+                        <select id="inputStatus" class="w-full text-sm bg-gray-50 border border-gray-200 text-gray-500 rounded-lg p-2.5 outline-none font-bold" disabled>
+                            <option value="답변대기">답변대기</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-4 border-t mt-4">
+                    <button type="button" id="cancelBtn" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl text-xs font-bold">취소</button>
+                    <button type="submit" class="px-5 py-2 bg-hermes hover:bg-hermes-hover text-white rounded-xl text-xs font-bold shadow-md">이슈 등록</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 등록된 게시글 전체 항목 수정 모달 -->
+    <div id="editTaskModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-lg p-5 md:p-6 shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-5 border-b pb-3">
+                <h3 class="text-base md:text-lg font-bold text-gray-900"><i class="fa-solid fa-pen-to-square text-blue-600 mr-2"></i> 업무 게시글 전체 내용 수정</h3>
+                <button id="closeEditTaskModalBtn" type="button" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="editTaskForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">클라이언트명</label>
+                    <select id="editTaskClient" required class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-blue-600 outline-none font-bold cursor-pointer">
+                        <option value="">클라이언트를 선택하세요</option>
+                    </select>
+                </div>
+
+                <div id="editAssignManagerArea" class="hidden">
+                    <label class="block text-xs font-bold text-gray-700 mb-1">
+                        <i class="fa-solid fa-user-gear text-blue-600 mr-1"></i> 지정 담당자 변경 (최상위 관리자 전용)
+                    </label>
+                    <div id="editAssignManagerList" class="flex flex-col gap-1.5 max-h-36 overflow-y-auto p-2 bg-blue-50/30 border border-blue-200 rounded-lg">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">분류</label>
+                        <select id="editTaskType" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-blue-600 outline-none font-bold">
+                            <option value="보고서">보고서</option>
+                            <option value="Q&A">Q&A</option>
+                            <option value="콘텐츠">콘텐츠</option>
+                            <option value="기타">기타</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">소속 구문</label>
+                        <select id="editTaskAgency" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-blue-600 outline-none font-bold">
+                            <option value="noah">노아유니버스</option>
+                            <option value="adplanters">애드플랜터스</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">게시글 제목</label>
+                    <input type="text" id="editTaskTitle" required class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-blue-600 outline-none font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">본문 상세 내용</label>
+                    <textarea id="editTaskContent" rows="5" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-blue-600 outline-none resize-y min-h-[120px]"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1"><i class="fa-solid fa-paperclip text-blue-600 mr-1"></i> 첨부파일 교체 (선택)</label>
+                    <input type="file" id="editTaskFile" multiple class="w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-600 hover:file:bg-blue-100 cursor-pointer border border-gray-200 rounded-lg p-1.5">
+                    <p class="text-[10px] text-gray-400 mt-1">* 기존 첨부파일 정보: <span id="currentAttachedFile" class="font-bold text-blue-500">보존됨</span></p>
+                </div>
+                <div class="flex justify-end gap-2 pt-4 border-t mt-4">
+                    <button type="button" id="cancelEditTaskBtn" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl text-xs font-bold">취소</button>
+                    <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md">수정 완료 저장</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 관리자 상태 변경 모달 -->
+    <div id="replyModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-lg p-5 md:p-6 shadow-2xl border border-gray-100">
+            <div class="flex justify-between items-center mb-5 border-b pb-3"><h3 class="text-base md:text-lg font-bold text-gray-900"><i class="fa-solid fa-reply text-hermes mr-2"></i> 관리자 상태 변경</h3><button id="closeReplyModalBtn" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-xl"></i></button></div>
+            <form id="replyForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">상태 변경</label>
+                    <select id="replyStatus" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none">
+                        <option value="답변완료">답변완료</option>
+                        <option value="진행중">진행중</option>
+                        <option value="답변대기">답변대기</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">답변 메모 (선택)</label>
+                    <textarea id="replyContent" rows="3" placeholder="메모를 입력해 주세요." class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none resize-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-4 border-t mt-4">
+                    <button type="button" id="cancelReplyBtn" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl text-xs font-bold">취소</button>
+                    <button type="submit" class="px-5 py-2 bg-hermes hover:bg-hermes-hover text-white rounded-xl text-xs font-bold shadow-md">변경 사항 저장</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 게시판 상세 보기 모달 -->
+    <div id="detailModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-2xl p-5 md:p-6 shadow-2xl border border-gray-100 max-h-[95vh] overflow-y-auto flex flex-col relative">
+            
+            <button id="closeDetailModalBtn" type="button" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 p-1.5 rounded-lg transition z-20 cursor-pointer text-xl" title="닫기">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex justify-between items-start mb-4 border-b pb-4 pr-8">
+                <div class="w-full">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span id="detailType" class="bg-gray-100 text-gray-600 text-[11px] px-2 py-0.5 rounded font-bold">분류</span>
+                        <span id="detailStatus" class="text-xs font-bold">상태</span>
+                    </div>
+                    <h3 id="detailTitle" class="text-lg md:text-xl font-black text-gray-900 leading-tight mb-3">게시글 제목 영역</h3>
+                    
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div id="viewCountBadgeWrapper" class="relative inline-block group">
+                            <button type="button" id="viewCountBadgeBtn" class="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg text-[10px] sm:text-xs font-bold transition flex items-center gap-1.5 shadow-xs cursor-pointer">
+                                <i class="fa-regular fa-eye text-blue-600"></i>
+                                <span id="detailViewCountNum">0</span>
+                            </button>
+
+                            <div id="viewersTooltip" class="invisible opacity-0 group-hover:visible group-hover:opacity-100 absolute left-0 top-full mt-1.5 w-72 sm:w-80 z-50 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto">
+                                <div class="bg-white rounded-xl shadow-2xl border border-gray-200 p-3 text-xs">
+                                    <div class="font-bold text-gray-900 border-b border-gray-100 pb-1.5 mb-2 flex items-center justify-between">
+                                        <span class="flex items-center gap-1 text-blue-900"><i class="fa-solid fa-users-viewfinder text-blue-600"></i> 최근 조회 기록 (최대 10명)</span>
+                                    </div>
+                                    <div id="viewersListContent" class="space-y-1.5 max-h-48 overflow-y-auto">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="detailTaskActions" class="inline-flex flex-wrap items-center gap-1.5"></div>
+
+                        <button id="shareLinkBtn" type="button" class="px-2.5 py-1.5 bg-orange-50 hover:bg-orange-100 text-hermes border border-orange-200 rounded-lg text-[10px] sm:text-xs font-bold transition flex items-center gap-1 shadow-sm cursor-pointer" title="고유 URL 복사">
+                            <i class="fa-solid fa-share-nodes"></i> <span class="hidden sm:inline">링크 복사</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 정보 그리드 및 실시간 예산 연동 박스 -->
+            <div class="grid grid-cols-2 gap-2 bg-gray-50 p-3.5 rounded-xl border border-gray-100 text-xs mb-4">
+                <div><span class="font-bold text-gray-400">클라이언트:</span> <span id="detailClient" class="font-bold text-gray-800"></span></div>
+                <div><span class="font-bold text-gray-400">작성자:</span> <span id="detailStaff" class="font-bold text-gray-800"></span></div>
+                <div class="col-span-2"><span class="font-bold text-gray-400">지정 담당자:</span> <span id="detailAssignManager" class="font-bold text-hermes">미지정</span></div>
+                <div><span class="font-bold text-gray-400">등록일:</span> <span id="detailDate" class="font-bold text-gray-800"></span></div>
+                <div><span class="font-bold text-gray-400">소속:</span> <span id="detailAgency" class="font-bold text-gray-800"></span></div>
+
+                <!-- 실시간 DB 예산 연동 영역 -->
+                <div class="col-span-2 mt-1 pt-2 border-t border-gray-200/60">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-gray-700 flex items-center gap-1">
+                            <i class="fa-solid fa-coins text-amber-500"></i> 클라이언트 실시간 예산 상태
+                        </span>
+                        <span id="detailClientBudgetStatus" class="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-bold">정상</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-white p-2 rounded-lg border border-gray-200 text-[11px]">
+                        <div><span class="text-gray-400 block text-[10px]">계약 총예산</span> <strong id="detailBudgetTotal" class="text-gray-800 font-bold block">0원</strong></div>
+                        <div><span class="text-gray-400 block text-[10px]">누적 충전</span> <strong id="detailBudgetRecharged" class="text-blue-600 font-bold block">0원</strong></div>
+                        <div><span class="text-gray-400 block text-[10px]">충전금액 <span class="inline-flex items-center text-[9px] font-black text-red-500 bg-red-100 px-1 py-0.2 rounded-full animate-bounce ml-0.5 border border-red-200">ING</span></span> <strong id="detailBudgetSpent" class="text-amber-600 font-bold block">0원</strong></div>
+                        <div><span class="text-gray-400 block text-[10px]">충전대기</span> <strong id="detailBudgetRemaining" class="text-hermes font-black block">0원</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-4 flex-1">
+                <p class="font-bold text-gray-900 mb-2"><i class="fa-solid fa-align-left text-hermes mr-1"></i> 본문 내용</p>
+                <div id="detailContent" class="p-4 rounded-xl border border-gray-200 whitespace-pre-wrap text-gray-800 text-sm min-h-[100px] bg-white leading-relaxed"></div>
+            </div>
+
+            <div id="detailFileArea" class="mb-6">
+                <p class="font-bold text-gray-900 mb-1.5"><i class="fa-solid fa-paperclip text-hermes mr-1"></i> 첨부파일</p>
+                <div id="detailFileBtn" class="flex flex-wrap gap-3"></div>
+            </div>
+
+            <div id="authorActionArea" class="flex justify-end gap-2 mb-6 hidden">
+                <button id="detailEditBtn" type="button" class="px-3.5 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white border border-blue-200 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+                    <i class="fa-solid fa-pen-to-square"></i> 게시글/제목 수정
+                </button>
+                <button id="detailDeleteBtn" type="button" class="px-3.5 py-1.5 bg-red-50 text-red-500 hover:bg-red-500 hover:text-white border border-red-200 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+                    <i class="fa-solid fa-trash-can"></i> 게시글 삭제
+                </button>
+            </div>
+
+            <div class="border-t pt-4 bg-gray-50/50 -mx-5 md:-mx-6 -mb-5 md:-mb-6 px-5 md:px-6 pb-5 md:pb-6 rounded-b-2xl">
+                <div class="flex justify-between items-center mb-3">
+                    <p class="font-bold text-gray-900 flex items-center gap-1.5 text-xs sm:text-sm">
+                        <span class="text-blue-800 text-base">🗣️</span> 소통 및 답변 
+                        <span id="commentCountBadge" class="text-orange-600 text-xs bg-orange-100 px-2 py-0.5 rounded-full font-bold ml-1">0</span>
+                    </p>
+                    <div id="adminStatusChangeArea" class="hidden flex items-center gap-2">
+                        <label class="text-[10px] font-bold text-gray-500">상태 변경:</label>
+                        <select id="adminStatusSelect" class="text-xs border border-gray-300 rounded p-1 focus:border-noah outline-none bg-white font-semibold">
+                            <option value="답변대기">답변대기</option>
+                            <option value="진행중">진행중</option>
+                            <option value="처리완료">처리완료</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="commentListArea" class="space-y-2.5 mb-3 max-h-[350px] overflow-y-auto px-0.5"></div>
+
+                <div class="space-y-2">
+                    <div id="pendingFilesPreview" class="flex flex-wrap gap-2 hidden"></div>
+                    <div class="flex gap-2 items-stretch">
+                        <div class="relative flex-1">
+                            <textarea id="commentInputBox" rows="2" placeholder="댓글 내용을 입력하거나 파일을 드래그하여 올려주세요." class="w-full border border-gray-300 rounded-xl p-2.5 pb-7 text-xs focus:outline-none focus:ring-2 focus:ring-slate-800 resize-y bg-white shadow-inner transition-all min-h-[58px]"></textarea>
+                            <div class="absolute bottom-2 left-2.5 flex items-center gap-2">
+                                <input type="file" id="commentFileInputBox" multiple accept="*" class="hidden">
+                                <button type="button" id="attachFileLocalBtn" class="flex items-center gap-1 text-[11px] text-gray-600 hover:text-blue-600 font-semibold bg-gray-100 hover:bg-gray-200 px-2 py-0.5 rounded border border-gray-300 transition">
+                                    <i class="fa-solid fa-paperclip text-[10px]"></i> 파일 첨부
+                                </button>
+                                <span id="attachedCountLabel" class="text-[10px] text-blue-600 font-bold hidden"></span>
+                            </div>
+                        </div>
+                        <button id="submitNewCommentBtn" class="bg-slate-900 hover:bg-slate-800 text-white rounded-xl px-4 text-xs font-bold transition shadow-md flex items-center justify-center shrink-0 min-h-[58px]">등록</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="imageModal" class="fixed inset-0 z-[60] hidden bg-black bg-opacity-85 flex justify-center items-center p-4" onclick="closeImageModal()">
+        <img id="modalImgTag" src="" alt="원본 확대 이미지" class="max-w-full max-h-full rounded-lg shadow-2xl object-contain">
+    </div>
+
+    <!-- 인사이트 라이브러리 풀스크린 모달 -->
+    <div id="libraryViewModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white rounded-2xl w-full max-w-[1600px] w-[96vw] h-[96vh] shadow-2xl border border-gray-100 flex flex-col relative overflow-hidden">
+            
+            <button id="closeLibViewModalBtn" type="button" class="absolute top-5 right-5 text-gray-400 hover:text-gray-900 bg-gray-50 hover:bg-gray-200 p-2 rounded-xl transition z-50 cursor-pointer text-xl w-10 h-10 flex items-center justify-center" title="닫기">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex justify-between items-start border-b border-gray-100 p-6 md:p-8 bg-white shrink-0 z-40 relative">
+                <div class="w-full pr-12">
+                    <span id="libViewCategory" class="inline-block px-3 py-1.5 bg-orange-50 text-hermes text-xs font-bold rounded-lg border border-orange-100 mb-3">퍼포먼스 마케팅</span>
+                    <h3 id="libViewTitle" class="text-2xl md:text-3xl font-black text-gray-900 leading-tight mb-4">메타(Meta) 광고 100% 활용 가이드</h3>
+                    
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div id="libViewCountBadgeWrapper" class="relative inline-block group">
+                            <button type="button" id="libViewCountBadgeBtn" class="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg text-[10px] sm:text-xs font-bold transition flex items-center gap-1.5 shadow-xs cursor-pointer">
+                                <i class="fa-regular fa-eye text-blue-600"></i>
+                                <span id="libViewCountNum">15</span>
+                            </button>
+
+                            <div id="libViewersTooltip" class="invisible opacity-0 group-hover:visible group-hover:opacity-100 absolute left-0 top-full mt-1.5 w-72 sm:w-80 z-50 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto">
+                                <div class="bg-white rounded-xl shadow-2xl border border-gray-200 p-3 text-xs">
+                                    <div class="font-bold text-gray-900 border-b border-gray-100 pb-1.5 mb-2 flex items-center justify-between">
+                                        <span class="flex items-center gap-1 text-blue-900"><i class="fa-solid fa-users-viewfinder text-blue-600"></i> 최근 조회 기록 (최대 10명)</span>
+                                    </div>
+                                    <div id="libViewersListContent" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button id="libViewEditBtn" type="button" class="admin-only-col px-2.5 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white border border-blue-200 rounded-lg text-[10px] sm:text-xs font-bold transition flex items-center gap-1 shadow-xs cursor-pointer">
+                            <i class="fa-solid fa-pen-to-square"></i> 수정 (ADMIN)
+                        </button>
+
+                        <button id="shareLibLinkBtn" type="button" class="px-2.5 py-1.5 bg-orange-50 hover:bg-orange-100 text-hermes border border-orange-200 rounded-lg text-[10px] sm:text-xs font-bold transition flex items-center gap-1 shadow-sm cursor-pointer" title="고유 URL 복사">
+                            <i class="fa-solid fa-share-nodes"></i> <span class="hidden sm:inline">링크 복사</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto bg-gray-50 p-6 md:p-8 lg:p-10 custom-scrollbar">
+                <div class="max-w-5xl mx-auto space-y-6">
+                    <div id="libViewHtmlContent" class="prose max-w-none text-sm md:text-base text-gray-800 leading-relaxed block overflow-x-auto w-full box-border bg-white p-6 md:p-10 rounded-2xl shadow-sm border border-gray-100">
+                        <div class="content-section">
+                            <h2 class="section-title">1. 왜 머신러닝 기반 메타광고인가?</h2>
+                            
+                            <div class="callout-box callout-blue">
+                                <div class="callout-title text-blue-800">💡 핵심 성과 공식 및 솔루션</div>
+                                <div class="callout-desc text-blue-600">
+                                    메타(Meta) 광고는 단순 타겟팅을 넘어 AI 알고리즘이 구매 가능성이 가장 높은 잠재고객을 찾아내는 강력한 솔루션입니다.<br><br>
+                                    <strong>고품질 소재(이미지/숏폼) + 타겟 세분화 + 메타 픽셀 데이터 연동 = ROAS 극대화</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="content-section">
+                            <h2 class="section-title">2. 성공을 위한 3단계 세팅법</h2>
+                            <p class="section-text">효율적인 캠페인 구조 설계와 맞춤 타겟 설정을 통해 전환율을 극대화할 수 있는 단계별 프로세스를 확인하세요.</p>
+                        </div>
+                    </div>
+
+                    <div id="libViewFileArea" class="clear-both relative bg-white p-6 md:p-10 rounded-2xl shadow-sm border border-gray-100">
+                        <p class="font-bold text-gray-900 mb-4 flex items-center gap-2 text-base md:text-lg">
+                            <i class="fa-solid fa-paperclip text-hermes"></i> 첨부 자료 다운로드
+                        </p>
+                        <div id="libViewFileBtn" class="attachment-grid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end items-center shrink-0 border-t border-gray-100 p-4 md:p-5 bg-white z-40">
+                <button id="closeLibViewBtn" type="button" class="px-6 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-sm font-bold cursor-pointer transition">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 인사이트 라이브러리 작성/수정 모달 -->
+    <div id="libraryEditModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-2xl p-5 md:p-6 shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-5 border-b pb-3">
+                <h3 class="text-base md:text-lg font-bold text-gray-900"><i class="fa-solid fa-file-code text-hermes mr-2"></i> 라이브러리 콘텐츠 작성/수정</h3>
+                <button id="closeLibEditModalBtn" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="libraryForm" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">카테고리 뱃지</label>
+                        <input type="text" id="libFormCategory" required placeholder="예: 퍼포먼스 마케팅" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">아이콘 클래스 (FontAwesome)</label>
+                        <input type="text" id="libFormIcon" placeholder="fa-brands fa-meta text-blue-600" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">제목</label>
+                    <input type="text" id="libFormTitle" required placeholder="가이드북 제목 입력" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">요약 설명 (카드 노출용)</label>
+                    <input type="text" id="libFormDesc" required placeholder="카드에 보일 1~2줄 요약 설명" class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:border-hermes outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1"><i class="fa-solid fa-paperclip text-hermes mr-1"></i> 자료 파일 첨부 (다중 선택 가능)</label>
+                    <input type="file" id="libFormFile" multiple class="w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-hermes-light file:text-hermes hover:file:bg-orange-200 cursor-pointer border border-gray-200 rounded-lg p-1.5">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">상세 페이지 커스텀 HTML 소스코드</label>
+                    <textarea id="libFormHtmlContent" rows="8" required placeholder="<h2>제목</h2><p>본문 내용을 자유롭게 HTML 태그로 작성하세요.</p>" class="w-full text-xs font-mono border border-gray-300 rounded-lg p-3 focus:border-hermes outline-none bg-gray-900 text-green-400 leading-relaxed"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-4 border-t mt-4">
+                    <button type="button" id="cancelLibEditBtn" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl text-xs font-bold">취소</button>
+                    <button type="submit" class="px-5 py-2 bg-hermes hover:bg-hermes-hover text-white rounded-xl text-xs font-bold shadow-md">저장 완료</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 승인 대기 팝업 -->
+    <div id="pendingModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 text-center shadow-2xl border border-gray-100 animate-bounce-short">
+            <div class="w-14 h-14 bg-orange-100 text-hermes rounded-full flex items-center justify-center text-2xl mx-auto mb-4"><i class="fa-solid fa-clock"></i></div>
+            <h3 class="text-lg font-bold text-gray-900 mb-2">가입신청 승인 대기중</h3>
+            <p class="text-xs text-gray-500 leading-relaxed mb-6">승인 완료 후 시스템에 접속하실 수 있습니다.</p>
+            <button id="closePendingBtn" class="w-full bg-gray-900 hover:bg-black text-white text-xs font-bold py-3 rounded-xl transition">확인 (로그아웃)</button>
+        </div>
+    </div>
+
+    <!-- 스크립트 모듈 연결 -->
+    <script type="module" src="./js/app.js"></script>
+
+    <!-- ★ [기존 유지] 예산 통합 관리(#budgetTable) 자동 마감 감지 오버레이 & 우측 수동 마감 버튼 모듈 -->
+    <script>
+        (function initBudgetRowOverlayModule() {
+            const MANUAL_CLOSE_STORAGE_KEY = 'adplanters_budget_manual_closed_v1';
+            let isApplyingOverlay = false;
+
+            function getManualClosedMap() {
+                try {
+                    return JSON.parse(localStorage.getItem(MANUAL_CLOSE_STORAGE_KEY) || '{}');
+                } catch (e) {
+                    return {};
+                }
+            }
+
+            function saveManualClosedMap(map) {
+                try {
+                    localStorage.setItem(MANUAL_CLOSE_STORAGE_KEY, JSON.stringify(map));
+                } catch (e) {
+                    console.warn('수동 마감 상태 저장 실패:', e);
+                }
+            }
+
+            function parseAmount(text) {
+                if (!text) return 0;
+                const cleaned = String(text).replace(/[^0-9-]/g, '');
+                return cleaned ? parseInt(cleaned, 10) : 0;
+            }
+
+            function parseRate(text) {
+                if (!text) return 0;
+                const match = String(text).match(/(\d+(?:\.\d+)?)\s*%/);
+                return match ? parseFloat(match[1]) : 0;
+            }
+
+            function parseContractEndDate(periodText) {
+                if (!periodText) return null;
+                const trimmed = String(periodText).trim();
+                if (!trimmed || trimmed === '-') return null;
+
+                const parts = trimmed.split('~');
+                const endPart = (parts.length > 1 ? parts[1] : parts[0]).trim();
+                const match = endPart.match(/(\d{2,4})\s*[.\-/]\s*(\d{1,2})\s*[.\-/]\s*(\d{1,2})/);
+                if (!match) return null;
+
+                let year = parseInt(match[1], 10);
+                if (year < 100) year += 2000;
+                const month = parseInt(match[2], 10) - 1;
+                const day = parseInt(match[3], 10);
+
+                return new Date(year, month, day, 23, 59, 59, 999);
+            }
+
+            function extractClientKey(tr, firstTd) {
+                if (tr.dataset.budgetClientKey) return tr.dataset.budgetClientKey;
+
+                const clone = firstTd.cloneNode(true);
+                const oldBadges = clone.querySelector('.budget-status-badges');
+                if (oldBadges) oldBadges.remove();
+
+                const key = (tr.dataset.id || clone.textContent || '').trim().replace(/\s+/g, ' ');
+                if (key) tr.dataset.budgetClientKey = key;
+                return key;
+            }
+
+            function decorateBudgetRow(tr, manualMap) {
+                const tds = tr.querySelectorAll('td');
+                if (tds.length < 9) return;
+
+                const clientTd = tds[0];
+                const baseBudget = parseAmount(tds[1].textContent);
+                const accBudget = parseAmount(tds[2].textContent);
+                const pendingAmount = parseAmount(tds[4].textContent);
+                const periodText = tds[5].textContent;
+                const rateValue = parseRate(tds[6].textContent);
+                const actionTd = tds[8];
+
+                const clientKey = extractClientKey(tr, clientTd);
+                if (!clientKey) return;
+
+                const totalTarget = baseBudget + accBudget;
+                const endDate = parseContractEndDate(periodText);
+                const now = new Date();
+
+                const isPeriodExpired = Boolean(endDate && now > endDate);
+                const isBudgetCompleted = totalTarget > 0 && (pendingAmount <= 0 || rateValue >= 100);
+                const isManualClosed = Boolean(manualMap[clientKey]);
+                const isClosed = isPeriodExpired || isBudgetCompleted || isManualClosed;
+
+                tr.classList.toggle('budget-row-closed', isClosed);
+                tr.classList.toggle('budget-closed-full', isBudgetCompleted && !isManualClosed);
+                actionTd.classList.add('budget-action-cell');
+
+                let badgeBox = clientTd.querySelector('.budget-status-badges');
+                if (isClosed) {
+                    if (!badgeBox) {
+                        badgeBox = document.createElement('div');
+                        badgeBox.className = 'budget-status-badges';
+                        clientTd.appendChild(badgeBox);
+                    }
+                    const badgesHtml = [];
+                    if (isPeriodExpired) badgesHtml.push('<span class="budget-status-badge budget-badge-expired">기간마감</span>');
+                    if (isBudgetCompleted) badgesHtml.push('<span class="budget-status-badge budget-badge-budget">충전완료</span>');
+                    if (isManualClosed) badgesHtml.push('<span class="budget-status-badge budget-badge-manual">수동마감</span>');
+                    badgeBox.innerHTML = badgesHtml.join('');
+                } else if (badgeBox) {
+                    badgeBox.remove();
+                }
+
+                let wrap = actionTd.querySelector('.budget-action-wrap');
+                if (!wrap) {
+                    wrap = document.createElement('div');
+                    wrap.className = 'budget-action-wrap';
+                    while (actionTd.firstChild) {
+                        wrap.appendChild(actionTd.firstChild);
+                    }
+                    actionTd.appendChild(wrap);
+                }
+
+                let closeBtn = wrap.querySelector('.budget-manual-close-btn');
+                if (!closeBtn) {
+                    closeBtn = document.createElement('button');
+                    closeBtn.type = 'button';
+                    closeBtn.className = 'budget-manual-close-btn';
+                    closeBtn.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+
+                        const latestMap = getManualClosedMap();
+                        const nextClosed = !latestMap[clientKey];
+                        const confirmMessage = nextClosed
+                            ? '[' + clientKey + '] 클라이언트를 마감 처리하시겠습니까?'
+                            : '[' + clientKey + '] 클라이언트의 수동 마감을 해제하시겠습니까?';
+
+                        if (!window.confirm(confirmMessage)) return;
+
+                        if (nextClosed) {
+                            latestMap[clientKey] = true;
+                        } else {
+                            delete latestMap[clientKey];
+                        }
+                        saveManualClosedMap(latestMap);
+                        applyAllBudgetRows();
+                    });
+                    wrap.appendChild(closeBtn);
+                }
+
+                closeBtn.classList.toggle('is-manual-closed', isManualClosed);
+                closeBtn.innerHTML = isManualClosed
+                    ? '<i class="fa-solid fa-rotate-left"></i> 마감해제'
+                    : '<i class="fa-solid fa-lock"></i> 마감';
+                closeBtn.title = isManualClosed ? '수동 마감 해제' : '해당 클라이언트 수동 마감 처리';
+            }
+
+            function applyAllBudgetRows() {
+                const tbody = document.getElementById('budgetTable');
+                if (!tbody || isApplyingOverlay) return;
+
+                isApplyingOverlay = true;
+                try {
+                    const manualMap = getManualClosedMap();
+                    const rows = tbody.querySelectorAll('tr');
+                    rows.forEach(function (tr) {
+                        decorateBudgetRow(tr, manualMap);
+                    });
+                } finally {
+                    isApplyingOverlay = false;
+                }
+            }
+
+            function startObserver() {
+                const tbody = document.getElementById('budgetTable');
+                if (!tbody) return;
+
+                const observer = new MutationObserver(function () {
+                    if (!isApplyingOverlay) {
+                        applyAllBudgetRows();
+                    }
+                });
+
+                observer.observe(tbody, { childList: true, subtree: false });
+                applyAllBudgetRows();
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', startObserver);
+            } else {
+                startObserver();
+            }
+        })();
+    </script>
 </body>
 </html>

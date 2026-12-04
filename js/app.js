@@ -29,7 +29,7 @@ const storage = getStorage(app);
 const provider = new GoogleAuthProvider();
 
 // 어드민 이메일 및 전역 상태 데이터 보존
-const ADMIN_EMAILS = ["hhjhhj422@gmail.com", "adp@adplanters.com", "dlghgus9997@gmail.com"];
+const ADMIN_EMAILS = ["hhjhhj422@gmail.com", "adp@adplanters.com"];
 let currentUserRole = ''; 
 let currentUserName = ''; 
 let currentUserEmail = ''; 
@@ -53,6 +53,8 @@ const TASKS_PER_PAGE = 8;
 
 let currentEditBudgetId = null;
 let allClientsData = [];
+let isClientsLoaded = false;
+let clientsFetchPromise = null;
 let currentClientPage = 1;
 const CLIENTS_PER_PAGE = 8;
 
@@ -177,6 +179,36 @@ function checkIsAuthor(task) {
            (task.uid === auth.currentUser.uid);
 }
 
+// 권한별 열람 가능한 클라이언트 목록 반환 (player는 본인 배정 클라이언트만)
+function getVisibleClients() {
+    if (currentUserRole === 'player') {
+        return allClientsData.filter(c => c.managers && c.managers.includes(currentUserName));
+    }
+    return allClientsData;
+}
+
+// 권한별 업무/Q&A 게시물 열람 가능 여부 판별 (admin/leader 전체 열람, player는 연결 게시물만)
+function canViewTask(task) {
+    if (!task) return false;
+    if (checkIsAdmin() || currentUserRole === 'leader') return true;
+    if (task.client === "📢 전체 공지") return true;
+    if (checkIsAuthor(task)) return true;
+    if (task.assignedManagers && task.assignedManagers.includes(currentUserName)) return true;
+    const matchedClient = findClientByName(task.client);
+    if (matchedClient && matchedClient.managers && matchedClient.managers.includes(currentUserName)) return true;
+    return false;
+}
+
+// 클라이언트 목록이 로드 완료될 때까지 대기 (중복 호출 방지)
+async function ensureClientsLoaded() {
+    if (isClientsLoaded) return;
+    if (clientsFetchPromise) {
+        await clientsFetchPromise;
+        return;
+    }
+    await fetchClients();
+}
+
 function switchTab(tabName, pushHistory = true) {
     const adminOnlyTabs = ['budget', 'members', 'approvals', 'logs'];
     const isAdmin = checkIsAdmin();
@@ -261,7 +293,7 @@ function checkAllNavBadges() {
     let hasNewLibrary = false;
 
     Object.values(tasksMap).forEach(t => { if (isWithin24Hours(t.createdAt || t.date)) hasNewInquiries = true; });
-    Object.values(clientsMap).forEach(c => { if (isWithin24Hours(c.createdAt)) hasNewClients = true; });
+    getVisibleClients().forEach(c => { if (isWithin24Hours(c.createdAt)) hasNewClients = true; });
     Object.values(libraryMap).forEach(l => { if (isWithin24Hours(l.createdAt)) hasNewLibrary = true; });
 
     const setMenuBadge = (menuName, showBadge) => {
@@ -994,9 +1026,7 @@ document.addEventListener('click', async (e) => {
         e.preventDefault();
         e.stopPropagation();
         
-        if (allClientsData.length === 0) {
-            await fetchClients();
-        }
+        await ensureClientsLoaded();
 
         const clientSelect = document.getElementById('inputClient');
         if (clientSelect) {
@@ -1004,7 +1034,7 @@ document.addEventListener('click', async (e) => {
                 <option value="">클라이언트를 선택하세요</option>
                 <option value="📢 전체 공지">📢 [전체 공지]</option>
             `;
-            allClientsData.forEach(c => {
+            getVisibleClients().forEach(c => {
                 clientSelect.innerHTML += `<option value="${c.name}">${c.name}</option>`;
             });
         }
@@ -1046,7 +1076,7 @@ document.addEventListener('click', async (e) => {
     }
 });
 
-// 업무 등록 시 클라이언트 드롭다운 선택 이벤트 연동
+// 업무 등록 시 클라이언트 드롭다운 선택 이벤트 연동 (예산 정보는 Admin 전용 노출)
 safeAddListener('inputClient', 'change', (e) => {
     const clientName = e.target.value;
     const infoDiv = document.getElementById('createClientBudgetInfo');
@@ -1055,6 +1085,12 @@ safeAddListener('inputClient', 'change', (e) => {
     if (clientName === "📢 전체 공지") {
         infoDiv.innerHTML = `<span class="font-bold text-blue-600"><i class="fa-solid fa-bullhorn mr-1"></i> 모든 파트너 및 멤버에게 공개되는 전체 공지사항입니다.</span>`;
         infoDiv.classList.remove('hidden');
+        return;
+    }
+
+    if (!checkIsAdmin()) {
+        infoDiv.innerHTML = '';
+        infoDiv.classList.add('hidden');
         return;
     }
     
@@ -1067,6 +1103,7 @@ safeAddListener('inputClient', 'change', (e) => {
         infoDiv.innerHTML = `<span class="font-bold text-hermes">현재 충전대기: ${rem.toLocaleString()}원</span> (총 ${((total+recharged)/10000).toLocaleString()}만 / 충전금액 ${(used/10000).toLocaleString()}만)`;
         infoDiv.classList.remove('hidden');
     } else {
+        infoDiv.innerHTML = '';
         infoDiv.classList.add('hidden');
     }
 });
@@ -1309,6 +1346,17 @@ onAuthStateChanged(auth, async (user) => {
         }
     } else {
         isInitialLoginLogged = false;
+        isInitialDeepLinkChecked = false;
+        currentUserRole = '';
+        currentUserName = '';
+        currentUserEmail = '';
+        isClientsLoaded = false;
+        clientsFetchPromise = null;
+        allClientsData = [];
+        clientsMap = {};
+        tasksMap = {};
+        allTasksData = [];
+        filteredTasksData = [];
         if(loginSection) loginSection.classList.remove('hidden');
         if(dashboardSection) dashboardSection.classList.add('hidden');
         if(pendingModal) pendingModal.classList.add('hidden');
@@ -1468,9 +1516,7 @@ async function openEditTaskModal(taskId) {
     if (!task) return;
     currentDetailTaskId = taskId;
 
-    if (allClientsData.length === 0) {
-        await fetchClients();
-    }
+    await ensureClientsLoaded();
 
     const clientSelect = document.getElementById('editTaskClient');
     const titleIn = document.getElementById('editTaskTitle');
@@ -1483,10 +1529,16 @@ async function openEditTaskModal(taskId) {
             <option value="">클라이언트를 선택하세요</option>
             <option value="📢 전체 공지" ${task.client === '📢 전체 공지' ? 'selected' : ''}>📢 [전체 공지]</option>
         `;
-        allClientsData.forEach(c => {
-            const isSelected = (findClientByName(task.client)?.id === c.id) ? 'selected' : '';
-            clientSelect.innerHTML += `<option value="${c.name}" ${isSelected}>${c.name}</option>`;
+        const visibleClients = getVisibleClients();
+        let matchedCurrentClient = false;
+        visibleClients.forEach(c => {
+            const isSelected = (findClientByName(task.client)?.id === c.id);
+            if (isSelected) matchedCurrentClient = true;
+            clientSelect.innerHTML += `<option value="${c.name}" ${isSelected ? 'selected' : ''}>${c.name}</option>`;
         });
+        if (task.client && task.client !== '📢 전체 공지' && !matchedCurrentClient) {
+            clientSelect.innerHTML += `<option value="${task.client}" selected>${task.client}</option>`;
+        }
     }
 
     if (titleIn) titleIn.value = task.title || '';
@@ -2015,14 +2067,18 @@ async function fetchTasks() {
     tbody.innerHTML = '<tr><td colspan="8" class="text-center py-8 text-gray-500 font-bold"><i class="fa-solid fa-spinner animate-spin mr-2"></i> 이슈 전체 데이터 불러오는 중...</td></tr>';
 
     try {
+        await ensureClientsLoaded();
+
         let fetchedData = [];
         const querySnapshot = await getDocs(collection(db, "crm_tasks"));
         tasksMap = {}; 
 
         querySnapshot.forEach((docSnap) => { 
             const tItem = { id: docSnap.id, ...docSnap.data() };
-            fetchedData.push(tItem);
-            tasksMap[docSnap.id] = tItem;
+            if (canViewTask(tItem)) {
+                fetchedData.push(tItem);
+                tasksMap[docSnap.id] = tItem;
+            }
         });
 
         fetchedData.sort((a, b) => {
@@ -2044,16 +2100,19 @@ async function fetchTasks() {
 async function openDetailModal(taskId) {
     const task = tasksMap[taskId];
     if(!task) return;
+
+    await ensureClientsLoaded();
+
+    if (!canViewTask(task)) {
+        alert("열람 권한이 없는 게시물입니다.");
+        return;
+    }
     
     currentDetailTaskId = taskId;
     const urlParams = new URLSearchParams(window.location.search);
     const activeTab = urlParams.get('tab') || 'dashboard';
     const newUrl = `${window.location.pathname}?tab=${activeTab}&id=${taskId}`;
     window.history.pushState({ tab: activeTab, id: taskId }, '', newUrl);
-
-    if (!allClientsData || allClientsData.length === 0) {
-        await fetchClients();
-    }
 
     if (detailModal) {
         const modalCard = detailModal.querySelector('.bg-white') || detailModal.firstElementChild;
@@ -2201,9 +2260,10 @@ async function openDetailModal(taskId) {
     const budgetRemainingEl = document.getElementById('detailBudgetRemaining');
     const budgetStatusEl = document.getElementById('detailClientBudgetStatus');
 
-    const mappedClient = findClientByName(task.client);
+    const isAdminForBudget = checkIsAdmin();
+    const mappedClient = isAdminForBudget ? findClientByName(task.client) : null;
 
-    if (mappedClient && budgetTotalEl) {
+    if (isAdminForBudget && mappedClient && budgetTotalEl) {
         const tB = Number(mappedClient.totalBudget) || 0;
         const rB = Number(mappedClient.rechargedBudget) || 0;
         const sB = Number(mappedClient.usedBudget) || 0;
@@ -2245,7 +2305,13 @@ async function openDetailModal(taskId) {
             contractDiv.innerHTML = `<span class="font-bold text-gray-700"><i class="fa-regular fa-calendar-check mr-1.5 text-blue-500"></i>계약 기간 / 마감일</span> <span class="font-black text-blue-700">${mappedClient.contractPeriod || '미등록 (Admin 설정 필요)'}</span>`;
         }
     } else if (budgetTotalEl) {
-        budgetTotalEl.closest('.col-span-2').classList.add('hidden');
+        const budgetWrapper = budgetTotalEl.closest('.col-span-2');
+        if (budgetWrapper) budgetWrapper.classList.add('hidden');
+        budgetTotalEl.innerText = '';
+        if (budgetRechargedEl) budgetRechargedEl.innerText = '';
+        if (budgetSpentEl) budgetSpentEl.innerText = '';
+        if (budgetRemainingEl) budgetRemainingEl.innerText = '';
+        if (budgetStatusEl) budgetStatusEl.innerText = '';
         const contractDiv = document.getElementById('detailContractPeriodDiv');
         if (contractDiv) contractDiv.remove(); 
     }
@@ -3048,34 +3114,41 @@ async function fetchClients() {
         tbodyClients.innerHTML = '<tr><td colspan="8" class="text-center py-8 text-gray-500 font-bold"><i class="fa-solid fa-spinner animate-spin mr-2"></i> 로딩 중...</td></tr>';
     }
 
-    try {
-        const querySnapshot = await getDocs(collection(db, "clients"));
-        allClientsData = [];
-        clientsMap = {};
+    const loadTask = (async () => {
+        try {
+            const querySnapshot = await getDocs(collection(db, "clients"));
+            allClientsData = [];
+            clientsMap = {};
 
-        if (querySnapshot.empty) {
-            if(tbodyClients) tbodyClients.innerHTML = '';
-            if(emptyClients) emptyClients.style.display = 'flex';
-            checkAllNavBadges();
-            const pagination = document.getElementById('clientPagination');
-            if(pagination) pagination.classList.add('hidden');
+            if (querySnapshot.empty) {
+                isClientsLoaded = true;
+                if(tbodyClients) tbodyClients.innerHTML = '';
+                if(emptyClients) emptyClients.style.display = 'flex';
+                checkAllNavBadges();
+                const pagination = document.getElementById('clientPagination');
+                if(pagination) pagination.classList.add('hidden');
+                renderBudgetTable(); 
+                return;
+            }
+
+            querySnapshot.forEach((docSnap) => {
+                const data = docSnap.data();
+                const clientObj = { id: docSnap.id, ...data };
+                allClientsData.push(clientObj);
+                clientsMap[docSnap.id] = clientObj;
+            });
+
+            allClientsData.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+            isClientsLoaded = true;
+
+            renderClientsPage(currentClientPage || 1);
             renderBudgetTable(); 
-            return;
-        }
 
-        querySnapshot.forEach((docSnap) => {
-            const data = docSnap.data();
-            const clientObj = { id: docSnap.id, ...data };
-            allClientsData.push(clientObj);
-            clientsMap[docSnap.id] = clientObj;
-        });
+        } catch (e) { console.error("Client fetch error:", e); }
+    })();
 
-        allClientsData.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-
-        renderClientsPage(currentClientPage || 1);
-        renderBudgetTable(); 
-
-    } catch (e) { console.error("Client fetch error:", e); }
+    clientsFetchPromise = loadTask;
+    return loadTask;
 }
 
 // 일반 클라이언트 리스트 페이지네이션 렌더링 (한 페이지당 최대 8개 팀)
@@ -3087,10 +3160,7 @@ function renderClientsPage(page) {
 
     tbody.innerHTML = '';
     
-    let targetClients = allClientsData;
-    if (currentUserRole === 'player') {
-        targetClients = allClientsData.filter(c => c.managers && c.managers.includes(currentUserName));
-    }
+    const targetClients = getVisibleClients();
 
     const totalPages = Math.ceil(targetClients.length / CLIENTS_PER_PAGE);
     const startIndex = (page - 1) * CLIENTS_PER_PAGE;
@@ -3248,10 +3318,19 @@ function renderClientsPage(page) {
     checkAllNavBadges();
 }
 
-// 예산 관리 테이블 렌더링
+// 예산 관리 테이블 렌더링 (Admin 전용)
 function renderBudgetTable() {
     const budgetTbody = document.getElementById('budgetTable');
     if (!budgetTbody) return;
+
+    if (!checkIsAdmin()) {
+        budgetTbody.innerHTML = '';
+        ['kpiTotalBudget', 'kpiRechargedBudget', 'kpiSpentBudget', 'kpiRemainingBudget'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.innerText = '-';
+        });
+        return;
+    }
 
     const tableEl = budgetTbody.closest('table');
     if (tableEl) {
@@ -3349,6 +3428,10 @@ function renderBudgetTable() {
 }
 
 function openBudgetEditModal(clientId) {
+    if (!checkIsAdmin()) {
+        alert("최상위 관리자(Admin) 권한이 필요합니다.");
+        return;
+    }
     const client = clientsMap[clientId];
     if (!client) return;
     currentEditBudgetId = clientId;
@@ -3395,6 +3478,10 @@ function openBudgetEditModal(clientId) {
 
 safeAddListener('budgetEditForm', 'submit', async (e) => {
     e.preventDefault();
+    if (!checkIsAdmin()) {
+        alert("최상위 관리자(Admin) 권한이 필요합니다.");
+        return;
+    }
     if (!currentEditBudgetId) return;
 
     const totalIn = document.getElementById('edit_b_total');
